@@ -32,10 +32,3 @@ for i,(on,off) in enumerate(zip(kon,koff)):
         ref=ee[ko-1]; 
         idx=np.where(ee[ko:]<0.1*ref)[0]; return idx[0]*W if len(idx) else None
     print(f'inst {i+1:2d} env_corr {c:.3f} spec_sim {ss:.3f} rms n {x.std():.0f} j {y.std():.0f} rel10 n {t10(ex)} j {t10(ey)}')
-import sys
-for i in (2,11,16):
-    on,off=kon[i-1],koff[i-1]; s=on//72; e=off//72
-    ex,ey=env(a[s:e+4000]),env(b[s:e+4000]*g)
-    step=max(1,len(ex)//24)
-    print('inst',i,'n',' '.join(f'{v:4.0f}' for v in ex[::step]))
-    print('inst',i,'j',' '.join(f'{v:4.0f}' for v in ey[::step]))

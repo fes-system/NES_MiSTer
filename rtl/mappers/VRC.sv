@@ -1064,7 +1064,7 @@ vrc7_jt2413 ym2143vrc7 (
 	.snd    ( vrc7_snd          ),
 	.sample (                   )
 );
-wire signed [13:0] ym2143audio = vrc7_snd[15:3];
+wire signed [13:0] ym2143audio = vrc7_snd >>> 3; // arithmetic: keeps the sign
 
 // The strategy here:
 // VRC7 sound is very low, and the top bit is seldom (if ever) used. It's output as signed with
