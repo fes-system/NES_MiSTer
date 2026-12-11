@@ -1048,11 +1048,23 @@ always@(posedge clk) begin
 		ce_count <= ce_count + 4'd1;
 end
 
-wire ack;
 wire ce_ym2143 = ce | (ce_count==4'd5);
-wire signed [13:0] ym2143audio;
 wire wr_audio = wren && (addr_in[15:6]==10'b1001_0000_00) && (addr_in[4:0]==5'b1_0000); //0x9010 or 0x9030
-eseopll ym2143vrc7 (clk,~enable, ce_ym2143,wr_audio,ce_ym2143,ack,wr_audio,{15'b0,addr_in[5]},data_in,ym2143audio);
+// FES: JT2413 with the VRC VII instrument ROM replaces the VM2413 core, whose
+// licence bars sale (fes-system/fes ADR 0011). One write per CPU cycle (ce).
+// Its output runs ~8x the VM2413's; scale it back to the same 14-bit range.
+wire signed [15:0] vrc7_snd;
+vrc7_jt2413 ym2143vrc7 (
+	.clk    ( clk               ),
+	.reset  ( ~enable           ),
+	.cen    ( ce_ym2143         ),
+	.wr     ( ce & wr_audio     ),
+	.a      ( addr_in[5]        ),
+	.din    ( data_in           ),
+	.snd    ( vrc7_snd          ),
+	.sample (                   )
+);
+wire signed [13:0] ym2143audio = vrc7_snd[15:3];
 
 // The strategy here:
 // VRC7 sound is very low, and the top bit is seldom (if ever) used. It's output as signed with
