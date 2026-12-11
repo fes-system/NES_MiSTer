@@ -1,0 +1,479 @@
+{
+  "expression": "BSD-3-Clause AND GPL-3.0-or-later AND MIT",
+  "files": [
+    {
+      "basis": "repository: COPYING",
+      "copyright": [
+        "Copyright (c) 2012-2013 Ludvig Strigeus"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "NES.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/EEPROM_24C0x.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jt2413.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_acc.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_csr.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_div.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_eg.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_eg_cnt.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_eg_comb.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_eg_ctrl.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_eg_final.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_eg_pure.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_eg_step.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_exprom.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_lfo.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_logsin.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_noise.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_op.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_pg.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_pg_comb.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_pg_inc.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_pg_rhy.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_pg_sum.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_pm.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_reg_ch.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_sh.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_sh_rst.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_single_acc.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_slot_cnt.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_timers.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopll_mmr.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopll_reg.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopll_reg_ch.v"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [
+        "Copyright (C) 2026 FES contributors. This file is free software: you can"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/vrc7_jt2413.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/apu.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/bus_savestates.vhd"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cart.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/cheatcodes.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [
+        "Copyright (c) 2012-2013 Ludvig Strigeus"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/compat.v"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/composite_board.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/composite_crop.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2026 Jamie Blanks"
+      ],
+      "license": "MIT",
+      "path": "rtl/composite_decoder.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2019 Sorgelig"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/ddram.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/dpram.vhd"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [
+        "Copyright (c) 2012-2013 Ludvig Strigeus"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/dsp.v"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/keyboard.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mappers/FDS.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mappers/JYCompany.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mappers/MMC1.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mappers/MMC2.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mappers/MMC3.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mappers/MMC5.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mappers/Mapper99.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mappers/Namco.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mappers/Sachen.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mappers/Sunsoft.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mappers/VRC.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mappers/generic.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/mappers/misc.sv"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright 2006, 2007 Dennis van Weeren"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/miracle.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [
+        "Copyright (c) 2012-2013 Ludvig Strigeus"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/nes.v"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [
+        "Copyright (c) 2012-2013 Ludvig Strigeus"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/ppu.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/regs_savestates.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/savestate_ui.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/savestates.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2018 Sorgelig"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/sdram.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/statemanager.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2002...2015"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/t65/T65.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2002...2015"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/t65/T65_ALU.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2002...2015"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/t65/T65_MCode.vhd"
+    },
+    {
+      "basis": "header",
+      "copyright": [
+        "Copyright (c) 2002...2015"
+      ],
+      "license": "BSD-3-Clause",
+      "path": "rtl/t65/T65_Pack.vhd"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [
+        "Copyright (c) 2012-2013 Ludvig Strigeus"
+      ],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/video.sv"
+    },
+    {
+      "basis": "repository: COPYING",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/zapper.sv"
+    }
+  ],
+  "format": 1,
+  "problems": [],
+  "project": "NES",
+  "root_licence_files": [
+    "COPYING"
+  ]
+}
