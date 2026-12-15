@@ -30,27 +30,18 @@ assign VGA_F1 = 0;
 //assign {UART_RTS, UART_TXD, UART_DTR} = 0;
 assign {SD_SCK, SD_MOSI, SD_CS} = 'Z;
 
+// FES: FES scales and places the picture itself, so the core gives its
+// native picture and its aspect ratio straight to the shell, with no
+// video_freak (crop and scale) or video_mixer (scandoubler, hq2x, gamma).
+// Full screen is a zero ratio, as upstream's.
 wire [1:0] ar       = status[19:18];
-wire       vcrop_en = status[5];
-wire [3:0] vcopt    = status[38:35];
-reg        en216p;
-reg  [4:0] voff;
+reg [12:0] arx, ary;
 always @(posedge CLK_VIDEO) begin
-	en216p <= ((HDMI_WIDTH == 1920) && (HDMI_HEIGHT == 1080) && !forced_scandoubler && !scale);
-	voff <= (vcopt < 6) ? {vcopt,1'b0} : ({vcopt,1'b0} - 5'd24);
+	arx <= (!ar) ? (|hide_overscan ? (hide_overscan[1] ? 13'd4 : 13'd128) : 13'd64) : 13'd0;
+	ary <= (!ar) ? (|hide_overscan ? (hide_overscan[1] ? 13'd3 : 13'd105) : 13'd49) : 13'd0;
 end
-
-wire vga_de;
-video_freak video_freak
-(
-	.*,
-	.VGA_DE_IN(vga_de),
-	.ARX((!ar) ? (|hide_overscan ? (hide_overscan[1] ? 12'd4 : 12'd128) : 12'd64) : (ar - 1'd1)),
-	.ARY((!ar) ? (|hide_overscan ? (hide_overscan[1] ? 12'd3 : 12'd105) : 12'd49) : 12'd0),
-	.CROP_SIZE((en216p & vcrop_en) ? 10'd216 : 10'd0),
-	.CROP_OFF(voff),
-	.SCALE(status[40:39])
-);
+assign VIDEO_ARX = arx;
+assign VIDEO_ARY = ary;
 
 // If video mode (NTSC/PAL/Dendy/Vs.) changes, force vmode update
 reg [1:0] video_status;
@@ -93,16 +84,13 @@ parameter CONF_STR = {
 	"P1oFH,Palette,Kitrinx,Smooth,Wavebeam,Sony CXA,PC-10 Better,Custom;",
 	"H3P1FC3,PAL,Custom Palette;",
 	"P1-;",
-	"P1OIJ,Aspect ratio,Original,Full Screen,[ARC1],[ARC2];",
-	"HAP1O13,Scandoubler Fx,None,HQ2x,CRT 25%,CRT 50%,CRT 75%;",
+	"P1OIJ,Aspect ratio,Original,Full Screen;", // FES: no ARC, scandoubler or effects
 	"P1-;",
 	"H9P1O[82:81],Composite Filter,Off,Budget TV,Premium TV;",
 	"hAP1O[85:83],Comp. Brightness,Japan,USA,More,Much More,Too Much;",
 	"hAP1O[87:86],Comp. Sharpness,Off,Low,Medium,High;",
 	"P1-;",
-	"d6P1O5,Vertical Crop,Disabled,216p(5x);",
-	"d6P1o36,Crop Offset,0,2,4,8,10,12,-12,-10,-8,-6,-4,-2;",
-	"P1o78,Scale,Normal,V-Integer,Narrower HV-Integer,Wider HV-Integer;",
+	// FES: no vertical crop or scale options; FES places the picture
 	"P1O[68:67],Overscan,Normal,Vertical Overscan,Borders,Everything;",
 	"P1ORS,Mask Edges,Off,Left,Both,Auto;",
 	"P1OP,Extra Sprites,Off,On;",
@@ -1090,9 +1078,7 @@ always @(posedge clk) begin
 end
 
 ///////////////////////////////////////////////////
-wire [2:0] scale = status[3:1];
-wire [2:0] sl = scale ? scale - 1'd1 : 3'd0;
-assign VGA_SL = sl[1:0];
+assign VGA_SL = 2'd0; // FES: no scanline effect
 
 wire [1:0] reticle;
 wire hold_reset;
@@ -1189,22 +1175,25 @@ composite_crop composite_crop
 	.vb_out(comp_vb_c)
 );
 
-video_mixer #(.LINE_LENGTH(260), .HALF_DEPTH(0), .GAMMA(1)) video_mixer
-(
-	.*,
-	.ce_pix(use_composite ? comp_pix : ce_pix),
-	.R(use_composite ? comp_r : R),
-	.G(use_composite ? comp_g : G),
-	.B(use_composite ? comp_b : B),
-	.HSync(use_composite ? comp_hs : HSync),
-	.VSync(use_composite ? comp_vs : VSync),
-	.HBlank(use_composite ? comp_hb_c : HBlank),
-	.VBlank(use_composite ? comp_vb_c : VBlank),
-	.freeze_sync(),
-	.VGA_DE(vga_de),
-	.hq2x(scale==1 && !use_composite),
-	.scandoubler((scale || forced_scandoubler) && !use_composite)
-);
+// FES: the native picture, registered on its pixel enable, in place of
+// video_mixer. CE_PIXEL follows a clock later, with the word it marks.
+reg       vid_ce;
+reg [7:0] vid_r, vid_g, vid_b;
+reg       vid_hs, vid_vs, vid_de;
+always @(posedge CLK_VIDEO) begin
+	vid_ce <= use_composite ? comp_pix : ce_pix;
+	if (use_composite ? comp_pix : ce_pix) begin
+		vid_r  <= use_composite ? comp_r : R;
+		vid_g  <= use_composite ? comp_g : G;
+		vid_b  <= use_composite ? comp_b : B;
+		vid_hs <= use_composite ? comp_hs : HSync;
+		vid_vs <= use_composite ? comp_vs : VSync;
+		vid_de <= ~(use_composite ? (comp_hb_c | comp_vb_c) : (HBlank | VBlank));
+	end
+end
+assign CE_PIXEL = vid_ce;
+assign {VGA_R, VGA_G, VGA_B} = {vid_r, vid_g, vid_b};
+assign {VGA_HS, VGA_VS, VGA_DE} = {vid_hs, vid_vs, vid_de};
 
 ////////////////////////////  CODES  ///////////////////////////////////
 
