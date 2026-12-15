@@ -197,7 +197,7 @@ wire [1:0] composite_set = status[82:81];
 wire use_composite = (composite_set != 2'd0) && composite_available;
 wire composite_premium = (composite_set == 2'd2);
 
-wire [15:0] status_menumask = {5'd0, use_composite, ~composite_available, vs_menu_hidden, (rom_loaded && mapper_has_savestate), en216p,
+wire [15:0] status_menumask = {5'd0, use_composite, ~composite_available, vs_menu_hidden, (rom_loaded && mapper_has_savestate), 1'b0, // FES: bit 6 was the 216p crop menu
 	~status[50], ~raw_serial, (palette2_osd != 3'd5), ~gg_avail, bios_loaded, ~bk_ena};
 
 // Figure out file types
