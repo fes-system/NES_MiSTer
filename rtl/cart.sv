@@ -2512,7 +2512,7 @@ vrc6_mixed snd_vrc6 (
 );
 
 
-wire [1023:0] me;
+logic [1023:0] me; // FES: Quartus Pro assigns only variables procedurally
 
 always @* begin
 	me = 1024'd0;

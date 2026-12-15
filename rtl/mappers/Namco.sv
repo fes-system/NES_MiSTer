@@ -1,5 +1,7 @@
 // Namco mappers
 
+import regs_savestates::*; // FES: each file is its own compilation unit in Quartus Pro
+
 module N163(
 	input        clk,         // System clock
 	input        ce,          // M2 ~cpu_clk
@@ -483,7 +485,7 @@ module namco163_sound(
 	input         Savestate_MAPRAMRdEn,    
 	input         Savestate_MAPRAMWrEn,    
 	input  [7:0]  Savestate_MAPRAMWriteData,
-	output [7:0]  Savestate_MAPRAMReadData
+	output logic [7:0]  Savestate_MAPRAMReadData // FES: Quartus Pro assigns only variables procedurally
 );
 
 reg carry;

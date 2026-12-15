@@ -18,5 +18,11 @@ an upstream file is marked `FES:` with its reason.
 - PLL: `fes/pll_reconfig_profiles.json` gives the shell the NTSC and PAL
   clock sets for `pll_cfg`'s two K values. The shell retunes its HVIO IOPLL
   between them.
+- Quartus Pro (the DE25's toolchain) is stricter than Quartus Standard:
+  every file is its own compilation unit, so each file that uses the
+  savestate register package imports it (and `files.qip` compiles it first,
+  `rtl/nes.v` as SystemVerilog). A net is never assigned procedurally, so
+  those declarations are `logic`, and `rtl/sdram.sv` drives `SDRAM_DQ` from a
+  registered word and enable. Behaviour is unchanged.
 - `NES.sdc` keeps only the derives. Its SDRAM multicycles and false paths are
   reviewed in fes as `config/port-sdc/mister.nes.sdc`.

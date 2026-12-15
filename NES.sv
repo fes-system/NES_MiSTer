@@ -3,6 +3,8 @@
 //
 // MiSTer port: Copyright (C) 2017,2018 Sorgelig
 
+import regs_savestates::*; // FES: each file is its own compilation unit in Quartus Pro
+
 module emu
 (
 	`include "sys/emu_ports.vh"
@@ -521,12 +523,15 @@ reg [4:0] joypad1_data, joypad2_data;
 wire joy0_d0 = snac_p2 ? ~USER_IN[6] : joypad_bits[0];
 wire joy1_d0 = snac_p2 ? ~USER_IN[6] : joypad_bits2[0];
 
+logic [3:0] user_out_lo; // FES: Quartus Pro assigns only variables procedurally
+assign USER_OUT[3:0] = user_out_lo;
+
 always_comb begin
 	if (raw_serial) begin
-		USER_OUT[0]  = joypad_out[0];
-		USER_OUT[1]  = ~joy_swap ? ~joypad_clock[1] : ~joypad_clock[0];
-		USER_OUT[2]  = snac_3d_glasses ? joypad_out[1] : 1'b1;
-		USER_OUT[3]  = ~joy_swap ? ~joypad_clock[0] : ~joypad_clock[1];
+		user_out_lo[0]  = joypad_out[0];
+		user_out_lo[1]  = ~joy_swap ? ~joypad_clock[1] : ~joypad_clock[0];
+		user_out_lo[2]  = snac_3d_glasses ? joypad_out[1] : 1'b1;
+		user_out_lo[3]  = ~joy_swap ? ~joypad_clock[0] : ~joypad_clock[1];
 		joypad1_data = {2'b0, mic, 1'b0, ~joy_swap ? joy0_d0 : ~USER_IN[5]};
 		joypad2_data = {serial_d4, snac_3d_glasses ? 1'b1 : ~USER_IN[2], 2'b00, ~joy_swap ? ~USER_IN[5] : joy1_d0};
 
@@ -534,10 +539,10 @@ always_comb begin
 		// the consumer Zapper D3/D4 lines on controller 1.
 		if (vs_zapper_en) joypad1_data[0] = vs_zapper_data;
 	end else begin
-		USER_OUT[0]  = 1'b1;
-		USER_OUT[1]  = 1'b1;
-		USER_OUT[2]  = 1'b1;
-		USER_OUT[3]  = 1'b1;
+		user_out_lo[0]  = 1'b1;
+		user_out_lo[1]  = 1'b1;
+		user_out_lo[2]  = 1'b1;
+		user_out_lo[3]  = 1'b1;
 
 		joypad1_data = {2'b0, mic, paddle_en & paddle_btn, joypad_bits[0]};
 		joypad2_data = joypad_bits2[0];

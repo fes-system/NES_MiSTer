@@ -1,6 +1,8 @@
 // Rewritten 6/4/2020 by Kitrinx
 // This code is GPLv3.
 
+import regs_savestates::*; // FES: each file is its own compilation unit in Quartus Pro
+
 module LenCounterUnit (
 	input  logic       clk,
 	input  logic       reset,

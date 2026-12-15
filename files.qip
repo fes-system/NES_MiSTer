@@ -1,3 +1,5 @@
+# FES: the savestate register package first, as every file that imports it needs it compiled
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/regs_savestates.sv
 set_global_assignment -name QIP_FILE rtl/t65/t65.qip
 set_global_assignment -name QIP_FILE rtl/mappers/mappers.qip
 set_global_assignment -name QIP_FILE rtl/SOUND/jtopl/jtopl.qip
@@ -20,9 +22,9 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/apu.sv
 set_global_assignment -name VHDL_FILE rtl/bus_savestates.vhd
 set_global_assignment -name VHDL_FILE rtl/statemanager.vhd
 set_global_assignment -name VHDL_FILE rtl/savestates.vhd
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/regs_savestates.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/savestate_ui.sv
-set_global_assignment -name VERILOG_FILE rtl/nes.v
+# FES: SystemVerilog, for its package import (Quartus Pro reads .v as Verilog-2005)
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/nes.v
 set_global_assignment -name VERILOG_FILE rtl/dsp.v
 set_global_assignment -name VERILOG_FILE rtl/compat.v
 set_global_assignment -name SDC_FILE NES.sdc
