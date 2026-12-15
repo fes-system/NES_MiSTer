@@ -29,7 +29,10 @@ an upstream file is marked `FES:` with its reason.
   `clock_a`, because Agilex 5 has no two-clock true dual port. Every instance
   but the save RAM already clocked both ports alike. The save RAM in `NES.sv`
   now clocks its `sd_buff` port at `clk85` (its `clk` is `clk85/4` from the
-  same PLL). Read during write is `NEW_DATA_WITH_NBE_READ`, the same as
-  upstream's `NO_NBE` without byte masks.
+  same PLL). The true dual port's read during write is
+  `NEW_DATA_WITH_NBE_READ`, the same as upstream's `NO_NBE` without byte
+  masks. `spram` reads `OLD_DATA` during a write, as Agilex 5's single port
+  has no new-data mode: only the write's own clock sees the old word (the
+  palette RAM, and the FDS BIOS and NSF ROMs while they load).
 - `NES.sdc` keeps only the derives. Its SDRAM multicycles and false paths are
   reviewed in fes as `config/port-sdc/mister.nes.sdc`.

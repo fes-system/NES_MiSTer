@@ -45,7 +45,7 @@ BEGIN
 		outdata_aclr_a => "NONE",
 		outdata_reg_a => "UNREGISTERED",
 		power_up_uninitialized => "FALSE",
-		read_during_write_mode_port_a => "NEW_DATA_WITH_NBE_READ",  -- FES: Agilex 5 has no NO_NBE_READ (no byte masks here, so the same)
+		read_during_write_mode_port_a => "OLD_DATA",  -- FES: Agilex 5 single port has no NEW_DATA mode; a read in the write clock sees the old word
 		init_file => mem_init_file, 
 		widthad_a => addr_width,
 		width_a => data_width,
