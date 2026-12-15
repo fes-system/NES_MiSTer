@@ -98,7 +98,7 @@ END spram;
 
 ARCHITECTURE SYN OF spram IS
 BEGIN
-	spram_sz : work.spram_sz
+	spram_sz : entity work.spram_sz  -- FES: direct entity instantiation names 'entity' (Quartus Pro)
 	generic map(addr_width, data_width, 2**addr_width, mem_init_file, mem_name)
 	port map(clock,address,data,enable,wren,q,cs);
 END SYN;
