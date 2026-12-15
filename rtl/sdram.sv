@@ -180,11 +180,17 @@ localparam MODE_PRE    = 2'b11;
 // initialization 
 reg [1:0] mode;
 reg [4:0] reset=5'h1f;
+// FES: init is the PLL's lock, asynchronous to clk: two registers take it
+// into clk before the edge detect uses it (fes config/port-sdc/mister.nes.sdc
+// cuts the path into the first).
+reg [1:0] init_sync = 2'b11;
+always @(posedge clk) init_sync <= {init_sync[0], init};
+
 always @(posedge clk) begin
 	reg init_old=0;
-	init_old <= init;
+	init_old <= init_sync[1];
 
-	if(init_old & ~init) reset <= 5'h1f;
+	if(init_old & ~init_sync[1]) reset <= 5'h1f;
 	else if(state == STATE_LAST) begin
 		if(reset != 0) begin
 			reset <= reset - 5'd1;

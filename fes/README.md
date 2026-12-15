@@ -15,6 +15,8 @@ an upstream file is marked `FES:` with its reason.
   `fes/vrc7-check`.
 - SDRAM at CAS latency 3 (`rtl/sdram.sv`): the DE25's SDRAM has no read
   window at 86 MHz with CAS 2. Each access takes one clock more.
+  The controller also synchronises its `init` (the PLL lock) into its own
+  clock before using it; upstream samples it once.
 - PLL: `fes/pll_reconfig_profiles.json` gives the shell the NTSC and PAL
   clock sets for `pll_cfg`'s two K values. The shell retunes its HVIO IOPLL
   between them.
