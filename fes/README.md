@@ -23,6 +23,7 @@ an upstream file is marked `FES:` with its reason.
   savestate register package imports it (and `files.qip` compiles it first,
   `rtl/nes.v` as SystemVerilog). A net is never assigned procedurally, so
   those declarations are `logic`, and `rtl/sdram.sv` drives `SDRAM_DQ` from a
-  registered word and enable. Behaviour is unchanged.
+  registered word and enable, and `rtl/dpram.vhd` defines `spram_sz` before
+  `spram`, which instantiates it directly. Behaviour is unchanged.
 - `NES.sdc` keeps only the derives. Its SDRAM multicycles and false paths are
   reviewed in fes as `config/port-sdc/mister.nes.sdc`.

@@ -16,7 +16,7 @@ module CODES(
 	input  [DATA_WIDTH - 1:0] data_in,
 	input  [128:0] code,
 	output logic genie_ovr, // FES: Quartus Pro assigns only variables procedurally
-	output [DATA_WIDTH - 1:0] genie_data
+	output logic [DATA_WIDTH - 1:0] genie_data // FES: Quartus Pro assigns only variables procedurally
 );
 
 parameter ADDR_WIDTH   = 16; // Not more than 32
