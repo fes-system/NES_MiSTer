@@ -45,7 +45,7 @@ BEGIN
 		outdata_aclr_a => "NONE",
 		outdata_reg_a => "UNREGISTERED",
 		power_up_uninitialized => "FALSE",
-		read_during_write_mode_port_a => "NEW_DATA_NO_NBE_READ",
+		read_during_write_mode_port_a => "NEW_DATA_WITH_NBE_READ",  -- FES: Agilex 5 has no NO_NBE_READ (no byte masks here, so the same)
 		init_file => mem_init_file, 
 		widthad_a => addr_width,
 		width_a => data_width,
@@ -147,6 +147,7 @@ ARCHITECTURE SYN OF dpram IS
 	COMPONENT altsyncram
 	GENERIC (
 		address_reg_b		: STRING;
+		byteena_reg_b		: STRING;  -- FES
 		clock_enable_input_a		: STRING;
 		clock_enable_input_b		: STRING;
 		clock_enable_output_a		: STRING;
@@ -195,12 +196,13 @@ BEGIN
 
 	altsyncram_component : altsyncram
 	GENERIC MAP (
-		address_reg_b => "CLOCK1",
+		address_reg_b => "CLOCK0",  -- FES: one clock (Agilex 5 has no two-clock true dual port)
+		byteena_reg_b => "CLOCK0",  -- FES
 		clock_enable_input_a => "BYPASS",
 		clock_enable_input_b => "BYPASS",
 		clock_enable_output_a => "BYPASS",
 		clock_enable_output_b => "BYPASS",
-		indata_reg_b => "CLOCK1",
+		indata_reg_b => "CLOCK0",  -- FES
 		init_file => init_file,
 		intended_device_family => "Cyclone III",
 		lpm_type => "altsyncram",
@@ -212,21 +214,22 @@ BEGIN
 		outdata_reg_a => outdata_reg_a,
 		outdata_reg_b => outdata_reg_a,
 		power_up_uninitialized => "FALSE",
-		read_during_write_mode_port_a => "NEW_DATA_NO_NBE_READ",
-		read_during_write_mode_port_b => "NEW_DATA_NO_NBE_READ",
+		read_during_write_mode_port_a => "NEW_DATA_WITH_NBE_READ",  -- FES: Agilex 5 has no NO_NBE_READ (no byte masks here, so the same)
+		read_during_write_mode_port_b => "NEW_DATA_WITH_NBE_READ",  -- FES
 		widthad_a => widthad_a,
 		widthad_b => widthad_a,
 		width_a => width_a,
 		width_b => width_a,
 		width_byteena_a => width_a/8,
 		width_byteena_b => width_a/8,
-		wrcontrol_wraddress_reg_b => "CLOCK1"
+		wrcontrol_wraddress_reg_b => "CLOCK0"  -- FES
 	)
 	PORT MAP (
 		wren_a => wren_a,
 		clock0 => clock_a,
 		wren_b => wren_b,
-		clock1 => clock_b,
+		clock1 => '1',  -- FES: clock_b is unused; both ports run on clock_a
+
 		address_a => address_a,
 		address_b => address_b,
 		data_a => data_a,
