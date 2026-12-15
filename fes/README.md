@@ -20,6 +20,11 @@ an upstream file is marked `FES:` with its reason.
 - PLL: `fes/pll_reconfig_profiles.json` gives the shell the NTSC and PAL
   clock sets for `pll_cfg`'s two K values. The shell retunes its HVIO IOPLL
   between them.
+- Video: FES scales and places the picture itself, so the core gives the
+  shell its native picture (registered on its pixel enable) and its aspect
+  ratio, with no `video_mixer` or `video_freak`. The menu loses the options
+  that only drove them: scandoubler effects, vertical crop and offset, scale,
+  and the ARC aspect ratios. The composite filter is the core's own and stays.
 - Quartus Pro (the DE25's toolchain) is stricter than Quartus Standard:
   every file is its own compilation unit, so each file that uses the
   savestate register package imports it (and `files.qip` compiles it first,
