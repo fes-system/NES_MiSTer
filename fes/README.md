@@ -13,3 +13,10 @@ an upstream file is marked `FES:` with its reason.
   wrapped by `rtl/SOUND/vrc7_jt2413.sv`. JTOPL also gets the OPLL key-off
   release rates (SUS, percussive) it was missing. Checked against Nuked-OPLL:
   `fes/vrc7-check`.
+- SDRAM at CAS latency 3 (`rtl/sdram.sv`): the DE25's SDRAM has no read
+  window at 86 MHz with CAS 2. Each access takes one clock more.
+- PLL: `fes/pll_reconfig_profiles.json` gives the shell the NTSC and PAL
+  clock sets for `pll_cfg`'s two K values. The shell retunes its HVIO IOPLL
+  between them.
+- `NES.sdc` keeps only the derives. Its SDRAM multicycles and false paths are
+  reviewed in fes as `config/port-sdc/mister.nes.sdc`.
