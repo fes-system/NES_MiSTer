@@ -1346,19 +1346,10 @@ eReg_SavestateV #(SSREG_INDEX_EXT, SSREG_DEFAULT_EXT) iREG_SAVESTATE_Ext (clk, S
 assign SS_Ext_BACK[15: 0] = sdram_ss_out;
 assign SS_Ext_BACK[63:16] = 48'b0; // free to be used
 
-assign DDRAM_CLK = clk;
-ddram ddram
-(
-	.*,
-
-	.ch1_addr({ss_addr, 1'b0}),
-	.ch1_din(ss_din),
-	.ch1_dout(ss_dout),
-	.ch1_req(ss_req),
-	.ch1_rnw(ss_rnw),
-	.ch1_be(ss_be),
-	.ch1_ready(ss_ack)
-);
+// FES TEST ONLY: DDRAM tied off until fes.mister-shell has DDRAM (savestates off).
+assign {DDRAM_CLK, DDRAM_BURSTCNT, DDRAM_ADDR, DDRAM_DIN, DDRAM_BE, DDRAM_RD, DDRAM_WE} = '0;
+assign ss_dout = 64'd0;
+assign ss_ack = 1'b0;
 
 // saving with keyboard/OSD/gamepad
 wire [1:0] ss_slot;
