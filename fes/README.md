@@ -25,5 +25,11 @@ an upstream file is marked `FES:` with its reason.
   those declarations are `logic`, and `rtl/sdram.sv` drives `SDRAM_DQ` from a
   registered word and enable, and `rtl/dpram.vhd` defines `spram_sz` before
   `spram`, which instantiates it directly. Behaviour is unchanged.
+- Block RAM on Agilex 5: `rtl/dpram.vhd`'s true dual port runs both ports on
+  `clock_a`, because Agilex 5 has no two-clock true dual port. Every instance
+  but the save RAM already clocked both ports alike. The save RAM in `NES.sv`
+  now clocks its `sd_buff` port at `clk85` (its `clk` is `clk85/4` from the
+  same PLL). Read during write is `NEW_DATA_WITH_NBE_READ`, the same as
+  upstream's `NO_NBE` without byte masks.
 - `NES.sdc` keeps only the derives. Its SDRAM multicycles and false paths are
   reviewed in fes as `config/port-sdc/mister.nes.sdc`.

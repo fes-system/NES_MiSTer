@@ -1008,7 +1008,8 @@ dpram #(" ", 11) eeprom
 	.wren_a(bram_write),
 	.q_a(bram_din),
 
-	.clock_b(clk),
+	.clock_b(clk85),  // FES: dpram has one clock on Agilex 5. clk is clk85/4 from the same PLL, so
+	                  // the sd_buff side (in clk) holds still across the clk85 edges that sample it.
 	.address_b({sd_lba[1:0],sd_buff_addr}),
 	.data_b(sd_buff_dout),
 	.wren_b(sd_buff_wr & sd_ack),
