@@ -1,42 +1,4 @@
 --------------------------------------------------------------
--- Single port Block RAM
---------------------------------------------------------------
-
-LIBRARY ieee;
-USE ieee.std_logic_1164.all;
-
-LIBRARY altera_mf;
-USE altera_mf.altera_mf_components.all;
-
-ENTITY spram IS
-	generic (
-		addr_width    : integer := 8;
-		data_width    : integer := 8;
-		mem_init_file : string := " ";
-		mem_name      : string := "MEM" -- for InSystem Memory content editor.
-	);
-	PORT
-	(
-		clock   : in  STD_LOGIC;
-		address : in  STD_LOGIC_VECTOR (addr_width-1 DOWNTO 0);
-		data    : in  STD_LOGIC_VECTOR (data_width-1 DOWNTO 0) := (others => '0');
-		enable  : in  STD_LOGIC := '1';
-		wren    : in  STD_LOGIC := '0';
-		q       : out STD_LOGIC_VECTOR (data_width-1 DOWNTO 0);
-		cs      : in  std_logic := '1'
-	);
-END spram;
-
-
-ARCHITECTURE SYN OF spram IS
-BEGIN
-	spram_sz : work.spram_sz
-	generic map(addr_width, data_width, 2**addr_width, mem_init_file, mem_name)
-	port map(clock,address,data,enable,wren,q,cs);
-END SYN;
-
-
---------------------------------------------------------------
 -- Single port Block RAM with specific size
 --------------------------------------------------------------
 
@@ -99,6 +61,47 @@ BEGIN
 
 END SYN;
 
+
+
+-- FES: spram_sz comes first: Quartus Pro analyses a direct entity instantiation
+-- (work.spram_sz) only after the entity it names.
+
+--------------------------------------------------------------
+-- Single port Block RAM
+--------------------------------------------------------------
+
+LIBRARY ieee;
+USE ieee.std_logic_1164.all;
+
+LIBRARY altera_mf;
+USE altera_mf.altera_mf_components.all;
+
+ENTITY spram IS
+	generic (
+		addr_width    : integer := 8;
+		data_width    : integer := 8;
+		mem_init_file : string := " ";
+		mem_name      : string := "MEM" -- for InSystem Memory content editor.
+	);
+	PORT
+	(
+		clock   : in  STD_LOGIC;
+		address : in  STD_LOGIC_VECTOR (addr_width-1 DOWNTO 0);
+		data    : in  STD_LOGIC_VECTOR (data_width-1 DOWNTO 0) := (others => '0');
+		enable  : in  STD_LOGIC := '1';
+		wren    : in  STD_LOGIC := '0';
+		q       : out STD_LOGIC_VECTOR (data_width-1 DOWNTO 0);
+		cs      : in  std_logic := '1'
+	);
+END spram;
+
+
+ARCHITECTURE SYN OF spram IS
+BEGIN
+	spram_sz : work.spram_sz
+	generic map(addr_width, data_width, 2**addr_width, mem_init_file, mem_name)
+	port map(clock,address,data,enable,wren,q,cs);
+END SYN;
 
 
 LIBRARY ieee;
