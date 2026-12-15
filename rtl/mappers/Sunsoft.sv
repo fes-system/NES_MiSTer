@@ -1,4 +1,6 @@
 // 69 - Sunsoft FME-7
+import regs_savestates::*; // FES: each file is its own compilation unit in Quartus Pro
+
 module Mapper69(
 	input        clk,         // System clock
 	input        ce,          // M2 ~cpu_clk
@@ -394,7 +396,9 @@ end else if (ce) begin
 
 end
 
-wire output_a, output_b, output_c;
+logic output_c; // FES: Quartus Pro assigns only variables procedurally
+logic output_b; // FES: Quartus Pro assigns only variables procedurally
+logic output_a; // FES: Quartus Pro assigns only variables procedurally
 
 always_comb begin
 	case ({tone_dis_a, noise_dis_a})
@@ -529,7 +533,7 @@ assign audio_b      = enable ? {1'b0, audio_in[15:1]} : 16'hZ;
 wire [21:0] prg_aout, chr_aout;
 wire prg_allow;
 wire chr_allow;
-wire vram_a10;
+logic vram_a10; // FES: Quartus Pro assigns only variables procedurally
 wire vram_ce;
 reg irq;
 reg [15:0] flags_out = {12'h0, 1'b1, 3'b0};
@@ -709,9 +713,9 @@ assign audio_b      = enable ? {1'b0, audio_in[15:1]} : 16'hZ;
 
 wire [21:0] prg_aout, chr_aout;
 wire prg_allow;
-wire ram_enable;
+logic ram_enable; // FES: Quartus Pro assigns only variables procedurally
 wire chr_allow;
-wire vram_a10;
+logic vram_a10; // FES: Quartus Pro assigns only variables procedurally
 wire vram_ce;
 reg [15:0] flags_out = {12'h0, 1'b1, 3'b0};
 

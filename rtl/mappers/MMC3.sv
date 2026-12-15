@@ -1,6 +1,8 @@
 // MMC3 style mappers. Some of these can probably be consolidated.
 
 // iNES mapper 64 and 158 - Tengen's version of MMC3
+import regs_savestates::*; // FES: each file is its own compilation unit in Quartus Pro
+
 module Rambo1(
 	input        clk,         // System clock
 	input        ce,          // M2 ~cpu_clk
