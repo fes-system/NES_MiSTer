@@ -1109,13 +1109,18 @@ video video
 );
 
 // FES: the native picture, registered on its pixel enable, in place of
-// video_mixer. CE_PIXEL follows a clock later, with the word it marks.
-reg       vid_ce;
+// video_mixer. ce_pix comes from clk, which CLK_VIDEO runs at twice, so it
+// is high for two video clocks: its rising edge marks the pixel once, as
+// video_mixer's edge detect did. CE_PIXEL follows a clock later, with the
+// word it marks.
+reg       vid_ce, ce_pix_old;
 reg [7:0] vid_r, vid_g, vid_b;
 reg       vid_hs, vid_vs, vid_de;
+wire      ce_pix_rise = ce_pix & ~ce_pix_old;
 always @(posedge CLK_VIDEO) begin
-	vid_ce <= ce_pix;
-	if (ce_pix) begin
+	ce_pix_old <= ce_pix;
+	vid_ce <= ce_pix_rise;
+	if (ce_pix_rise) begin
 		{vid_r, vid_g, vid_b} <= {R, G, B};
 		{vid_hs, vid_vs} <= {HSync, VSync};
 		vid_de <= ~(HBlank | VBlank);
