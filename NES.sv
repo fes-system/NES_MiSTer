@@ -159,6 +159,7 @@ wire [10:0] ps2_key;
 wire [1:0] buttons;
 reg        chk_busy = 0;  // DIAGNOSTIC (fes-sdram-check)
 wire [4:0] chk_bits;
+wire [15:0] diag_mask;
 
 wire [127:0] status;
 
@@ -194,8 +195,7 @@ wire [7:0] vs_dip_switches = vs_menu_hidden ? 8'd0 : status[80:73];
 wire composite_available = 1'b0;
 wire use_composite = 1'b0;
 
-wire [15:0] status_menumask = {chk_bits, use_composite, ~composite_available, vs_menu_hidden, 1'b0, 1'b0, // FES: no savestates yet (bit 7), bit 6 was the 216p crop menu
-	~status[50], ~raw_serial, (palette2_osd != 3'd5), ~gg_avail, bios_loaded, ~bk_ena};
+wire [15:0] status_menumask = diag_mask;
 
 // Figure out file types
 reg type_bios, type_fds, type_gg, type_nsf, type_nes, type_palette, is_bios, downloading;
@@ -991,7 +991,19 @@ always @(posedge clk) begin
 		if (ppu_read) seen_ppu <= 1;
 	end
 end
+reg seen_ppu_write = 0;
+reg [7:0] max_off = 0;
+always @(posedge clk) begin
+	if (downloading) begin seen_ppu_write <= 0; max_off <= 0; end
+	else begin
+		if (ppu_write) seen_ppu_write <= 1;
+		if (cpu_read && cpu_addr[24:8] == 0 && cpu_addr[7:0] > max_off) max_off <= cpu_addr[7:0];
+	end
+end
 assign chk_bits = {reset_nes, status[0], system_type_auto, seen_vector, seen_ppu};
+// Third diagnostic: the whole mask is {PPU read, PPU write, reset, vector,
+// 4'b0, the highest PRG offset below 0x100 the CPU has read}.
+assign diag_mask = {seen_ppu, seen_ppu_write, reset_nes, seen_vector, 4'd0, max_off};
 
 sdram sdram
 (
