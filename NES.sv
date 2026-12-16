@@ -980,7 +980,18 @@ always @(posedge clk) begin
 		end
 	end
 end
-assign chk_bits = {chk_done, wsum == rsum, wxor == rxor, wfirst == rfirst, wlast == rlast};
+// Second diagnostic: is the NES running after the load? 15 reset_nes,
+// 14 status[0], 13 system_type_auto, 12 a CPU read of the reset vector
+// since the download, 11 a PPU memory read (rendering) since the download.
+reg seen_vector = 0, seen_ppu = 0;
+always @(posedge clk) begin
+	if (downloading) begin seen_vector <= 0; seen_ppu <= 0; end
+	else begin
+		if (cpu_read && cpu_addr[24:14] == 0 && cpu_addr[13:0] == 14'h3ffc) seen_vector <= 1;
+		if (ppu_read) seen_ppu <= 1;
+	end
+end
+assign chk_bits = {reset_nes, status[0], system_type_auto, seen_vector, seen_ppu};
 
 sdram sdram
 (
