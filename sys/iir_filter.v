@@ -51,12 +51,6 @@ module IIR_filter
 	output [15:0] output_l, output_r  // signed samples
 );
 
-// FES: Quartus Pro drops the assignment of a net declared after an implicit use,
-// so every net used before its declaration below is declared here first.
-reg        ch = 0;
-wire [39:0] tap1;
-wire [39:0] tap2;
-
 localparam  [39:0] pcoeff_x  = coeff_x  * 40'h8000000000;
 localparam  [31:0] pcoeff_y0 = coeff_y0 * 24'h200000;
 localparam  [31:0] pcoeff_y1 = coeff_y1 * 24'h200000;
@@ -87,6 +81,7 @@ iir_filter_tap iir_tap_0
 	.tap(tap0)
 );
 
+wire [39:0] tap1;
 iir_filter_tap iir_tap_1
 (
 	.clk(clk),
@@ -101,6 +96,7 @@ iir_filter_tap iir_tap_1
 	.tap(tap1)
 );
 
+wire [39:0] tap2;
 iir_filter_tap iir_tap_2
 (
 	.clk(clk),
@@ -117,6 +113,7 @@ iir_filter_tap iir_tap_2
 
 wire [15:0] y_clamp = (~y[39] & |y[38:35]) ? 16'h7FFF : (y[39] & ~&y[38:35]) ? 16'h8000 : y[35:20];
 
+reg        ch = 0;
 reg [15:0] out_l, out_r, out_m;
 reg [15:0] inp, inp_m;
 always @(posedge clk) if (ce) begin
