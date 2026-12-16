@@ -157,6 +157,8 @@ wire [23:0] joyA,joyB,joyC,joyD;
 wire [23:0] joyA_unmod;
 wire [10:0] ps2_key;
 wire [1:0] buttons;
+reg        chk_busy = 0;  // DIAGNOSTIC (fes-sdram-check)
+wire [4:0] chk_bits;
 
 wire [127:0] status;
 
@@ -192,7 +194,7 @@ wire [7:0] vs_dip_switches = vs_menu_hidden ? 8'd0 : status[80:73];
 wire composite_available = 1'b0;
 wire use_composite = 1'b0;
 
-wire [15:0] status_menumask = {5'd0, use_composite, ~composite_available, vs_menu_hidden, 1'b0, 1'b0, // FES: no savestates yet (bit 7), bit 6 was the 216p crop menu
+wire [15:0] status_menumask = {chk_bits, use_composite, ~composite_available, vs_menu_hidden, 1'b0, 1'b0, // FES: no savestates yet (bit 7), bit 6 was the 216p crop menu
 	~status[50], ~raw_serial, (palette2_osd != 3'd5), ~gg_avail, bios_loaded, ~bk_ena};
 
 // Figure out file types
@@ -721,6 +723,7 @@ wire reset_nes =
 	bk_loading     ||
 	bk_loading_req ||
 	hold_reset     ||
+	chk_busy       ||
 	(old_sys_type != effective_sys_type);
 
 reg [1:0] old_sys_type;
@@ -942,6 +945,43 @@ wire        ch2_rd   = sleep_savestate ? Savestate_SDRAMRdEn      : save_rd;
 
 assign Savestate_SDRAMReadData = save_dout;
 
+// DIAGNOSTIC (fes-sdram-check, never merged): after a cartridge loads, read
+// its first 16 KiB of PRG back through ch0 while the NES is held in reset and
+// compare with what the loader wrote. Menu mask bits: 15 done, 14 sums match,
+// 13 xor match, 12 first byte matches, 11 last byte matches.
+reg        chk_done = 0, chk_rd = 0;
+reg [13:0] chk_idx = 0;
+reg  [3:0] chk_t = 0;
+reg [23:0] wsum = 0, rsum = 0;
+reg  [7:0] wxor = 0, rxor = 0, wfirst = 0, rfirst = 0, wlast = 0, rlast = 0;
+reg        chk_arm = 0;
+always @(posedge clk) begin
+	if (downloading) begin
+		chk_arm <= type_nes;
+		chk_done <= 0;
+		if (loader_write && loader_addr[24:14] == 0) begin
+			if (loader_addr[13:0] == 0) begin wsum <= loader_write_data; wxor <= loader_write_data; end
+			else begin wsum <= wsum + loader_write_data; wxor <= {wxor[6:0], wxor[7]} ^ loader_write_data; end
+			if (loader_addr[13:0] == 0) wfirst <= loader_write_data;
+			if (loader_addr[13:0] == 14'h3fff) wlast <= loader_write_data;
+		end
+	end else if (chk_arm && loader_done && !chk_busy) begin
+		chk_arm <= 0; chk_busy <= 1; chk_idx <= 0; chk_t <= 0; rsum <= 0; rxor <= 0;
+	end else if (chk_busy) begin
+		chk_t <= chk_t + 1'd1;
+		chk_rd <= chk_t < 3;
+		if (chk_t == 8) begin
+			chk_t <= 0;
+			rsum <= rsum + ppu_din;
+			rxor <= (chk_idx == 0 ? 8'd0 : {rxor[6:0], rxor[7]}) ^ ppu_din;
+			if (chk_idx == 0) rfirst <= ppu_din;
+			if (chk_idx == 14'h3fff) begin rlast <= ppu_din; chk_busy <= 0; chk_done <= 1; end
+			chk_idx <= chk_idx + 1'd1;
+		end
+	end
+end
+assign chk_bits = {chk_done, wsum == rsum, wxor == rxor, wfirst == rfirst, wlast == rlast};
+
 sdram sdram
 (
 	.*,
@@ -951,10 +991,10 @@ sdram sdram
 	.init       ( !clock_locked   ),
 
 	// cpu/chipset interface
-	.ch0_addr   (  (downloading | loader_busy) ? loader_addr_mem       : {3'b0, ppu_addr}  ),
-	.ch0_wr     (                                loader_write_mem      | ppu_write ),
+	.ch0_addr   (  chk_busy ? {11'd0, chk_idx} : (downloading | loader_busy) ? loader_addr_mem       : {3'b0, ppu_addr}  ),
+	.ch0_wr     (                                !chk_busy & (loader_write_mem      | ppu_write) ),
 	.ch0_din    (  (downloading | loader_busy) ? loader_write_data_mem : ppu_dout  ),
-	.ch0_rd     ( ~(downloading | loader_busy)                         & ppu_read  ),
+	.ch0_rd     ( chk_busy ? chk_rd : ~(downloading | loader_busy)                         & ppu_read  ),
 	.ch0_dout   ( ppu_din   ),
 	.ch0_busy   ( ),
 
