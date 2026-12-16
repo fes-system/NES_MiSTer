@@ -204,11 +204,11 @@ reg is_even_frame = 0; // 1 indicates even frame.
 assign evenframe = is_even_frame;
 
 // Dendy is 291 to 310
-wire [8:0] vblank_start_sl;
-wire [8:0] vblank_end_sl;
-wire [8:0] vsync_start_sl;
+logic [8:0] vblank_start_sl; // FES: Quartus Pro assigns only variables procedurally
+logic [8:0] vblank_end_sl; // FES: Quartus Pro assigns only variables procedurally
+logic [8:0] vsync_start_sl; // FES: Quartus Pro assigns only variables procedurally
 wire [8:0] last_sl;
-wire skip_en;
+logic skip_en; // FES: Quartus Pro assigns only variables procedurally
 reg [3:0] rendering_sr;
 
 always_comb begin
@@ -511,7 +511,7 @@ module OAMEval(
 	input         Savestate_OAMRdEn,
 	input         Savestate_OAMWrEn,
 	input  [7:0]  Savestate_OAMWriteData,
-	output [7:0]  Savestate_OAMReadData
+	output logic [7:0]  Savestate_OAMReadData // FES: Quartus Pro assigns only variables procedurally
 );
 
 wire [63:0] SS_OAMEVAL;
@@ -981,7 +981,7 @@ wire [3:0] y_f = temp_y[3:0] ^ {flip_y, flip_y, flip_y, flip_y};
 assign load = {load_pix1, load_pix2, load_x, load_attr};
 assign load_in = {pix1_latch, pix2_latch, load_temp, load_temp[1:0], load_temp[5]};
 
-wire [7:0] load_temp;
+logic [7:0] load_temp; // FES: Quartus Pro assigns only variables procedurally
 always_comb begin
 	case (count)
 		0: load_temp = temp_y;
@@ -1213,7 +1213,7 @@ module debug_dots(
 	input w2006,
 	input r2007,
 	input w2007,
-	output [5:0] new_color
+	output logic [5:0] new_color // FES: Quartus Pro assigns only variables procedurally
 );
 
 always_comb begin
@@ -1330,7 +1330,7 @@ module PPU(
 	input         write,            // write
 	output reg    nmi,              // one while inside vblank
 	output        vram_r,           // read from vram active
-	output        vram_r_ex,        // use extra sprite address
+	output        logic vram_r_ex,        // use extra sprite address // FES: Quartus Pro assigns only variables procedurally
 	output        vram_w,           // write to vram active
 	output [13:0] vram_addr,        // vram address
 	output [13:0] vram_a_ex,        // vram address for extra sprites
@@ -1452,7 +1452,7 @@ wire is_vbe_sl;
 
 wire clear_signal = is_pre_render_line;
 
-wire [13:0] vram_a;
+logic [13:0] vram_a; // FES: Quartus Pro assigns only variables procedurally
 reg [7:0] vram_a_byte;
 
 wire video_sync, video_burst, video_picture_n;

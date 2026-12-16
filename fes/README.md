@@ -13,3 +13,37 @@ an upstream file is marked `FES:` with its reason.
   wrapped by `rtl/SOUND/vrc7_jt2413.sv`. JTOPL also gets the OPLL key-off
   release rates (SUS, percussive) it was missing. Checked against Nuked-OPLL:
   `fes/vrc7-check`.
+- SDRAM at CAS latency 3 (`rtl/sdram.sv`): the DE25's SDRAM has no read
+  window at 86 MHz with CAS 2. Each access takes one clock more.
+  The controller also synchronises its `init` (the PLL lock) into its own
+  clock before using it; upstream samples it once.
+- PLL: `fes/pll_reconfig_profiles.json` gives the shell the NTSC and PAL
+  clock sets for `pll_cfg`'s two K values. The shell retunes its HVIO IOPLL
+  between them.
+- Video: FES scales and places the picture itself, so the core gives the
+  shell its native picture (registered on its pixel enable) and its aspect
+  ratio, with no `video_mixer` or `video_freak`. The menu loses the options
+  that only drove them: scandoubler effects, vertical crop and offset, scale,
+  and the ARC aspect ratios. The composite filter goes too: it is a picture
+  effect, which FES applies itself.
+- No savestates yet: they live in DDRAM, which the FES MiSTer shell does not
+  offer yet. `DDRAM_*` are tied off, and the savestate menu entries and
+  hotkeys are disabled.
+- Quartus Pro (the DE25's toolchain) is stricter than Quartus Standard:
+  every file is its own compilation unit, so each file that uses the
+  savestate register package imports it (and `files.qip` compiles it first,
+  `rtl/nes.v` as SystemVerilog). A net is never assigned procedurally, so
+  those declarations are `logic`, and `rtl/sdram.sv` drives `SDRAM_DQ` from a
+  registered word and enable, and `rtl/dpram.vhd` defines `spram_sz` before
+  `spram`, which instantiates it directly. Behaviour is unchanged.
+- Block RAM on Agilex 5: `rtl/dpram.vhd`'s true dual port runs both ports on
+  `clock_a`, because Agilex 5 has no two-clock true dual port. Every instance
+  but the save RAM already clocked both ports alike. The save RAM in `NES.sv`
+  now clocks its `sd_buff` port at `clk85` (its `clk` is `clk85/4` from the
+  same PLL). The true dual port's read during write is
+  `NEW_DATA_WITH_NBE_READ`, the same as upstream's `NO_NBE` without byte
+  masks. `spram` reads `OLD_DATA` during a write, as Agilex 5's single port
+  has no new-data mode: only the write's own clock sees the old word (the
+  palette RAM, and the FDS BIOS and NSF ROMs while they load).
+- `NES.sdc` keeps only the derives. Its SDRAM multicycles and false paths are
+  reviewed in fes as `config/port-sdc/mister.nes.sdc`.

@@ -23,7 +23,7 @@ module sdram
 (
 
 	// interface to the MT48LC16M16 chip
-	inout  reg [15:0] SDRAM_DQ,   // 16 bit bidirectional data bus
+	inout      [15:0] SDRAM_DQ,  // FES: a net driven from dq_out (Quartus Pro drives no inout procedurally)   // 16 bit bidirectional data bus
 	output reg [12:0] SDRAM_A,    // 13 bit multiplexed address bus
 	output reg        SDRAM_DQML, // byte mask
 	output reg        SDRAM_DQMH, // byte mask
@@ -67,13 +67,20 @@ module sdram
 );
 
 assign SDRAM_nCS = 0;
+
+// FES: the registered write word and its enable, as upstream's SDRAM_DQ <= 'Z / data.
+reg [15:0] dq_out;
+reg        dq_oe = 0;
+assign SDRAM_DQ = dq_oe ? dq_out : 16'hZZZZ;
 assign SDRAM_CKE = 1;
 assign {SDRAM_DQMH,SDRAM_DQML} = SDRAM_A[12:11];
 
 localparam RASCAS_DELAY   = 3'd1; // tRCD=20ns -> 2 cycles@85MHz
 localparam BURST_LENGTH   = 3'd0; // 0=1, 1=2, 2=4, 3=8, 7=full page
 localparam ACCESS_TYPE    = 1'd0; // 0=sequential, 1=interleaved
-localparam CAS_LATENCY    = 3'd2; // 2/3 allowed
+// FES: CAS latency 3. The DE25's SDRAM (likely -6 grade) has no read window
+// at 86 MHz with CAS 2; CAS 3 (tAC 5.5 ns) leaves one. A cycle takes a clock more.
+localparam CAS_LATENCY    = 3'd3; // 2/3 allowed
 localparam OP_MODE        = 2'd0; // only 0 (standard operation) allowed
 localparam NO_WRITE_BURST = 1'd1; // 0=write burst enabled, 1=only single access write
 
@@ -173,11 +180,17 @@ localparam MODE_PRE    = 2'b11;
 // initialization 
 reg [1:0] mode;
 reg [4:0] reset=5'h1f;
+// FES: init is the PLL's lock, asynchronous to clk: two registers take it
+// into clk before the edge detect uses it (fes config/port-sdc/mister.nes.sdc
+// cuts the path into the first).
+reg [1:0] init_sync = 2'b11;
+always @(posedge clk) init_sync <= {init_sync[0], init};
+
 always @(posedge clk) begin
 	reg init_old=0;
-	init_old <= init;
+	init_old <= init_sync[1];
 
-	if(init_old & ~init) reset <= 5'h1f;
+	if(init_old & ~init_sync[1]) reset <= 5'h1f;
 	else if(state == STATE_LAST) begin
 		if(reset != 0) begin
 			reset <= reset - 5'd1;
@@ -207,10 +220,10 @@ always @(posedge clk) begin
 
 	if(state == STATE_START) SDRAM_BA <= (mode == MODE_NORMAL) ? bank : 2'b00;
 
-	SDRAM_DQ <= 'Z;
+	dq_oe <= 0;  // FES
 	casex({ram_req,we,mode,state})
 		{2'b1X, MODE_NORMAL, STATE_START}: {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE} <= CMD_ACTIVE;
-		{2'b11, MODE_NORMAL, STATE_CONT }: {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE, SDRAM_DQ} <= {CMD_WRITE, data};
+		{2'b11, MODE_NORMAL, STATE_CONT }: begin {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE} <= CMD_WRITE; dq_out <= data; dq_oe <= 1; end  // FES
 		{2'b10, MODE_NORMAL, STATE_CONT }: {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE} <= CMD_READ;
 		{2'b0X, MODE_NORMAL, STATE_START}: {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE} <= CMD_AUTO_REFRESH;
 

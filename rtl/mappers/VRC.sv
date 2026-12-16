@@ -1,6 +1,8 @@
 // Konami VRC Mappers
 
 // VRC1 (75)
+import regs_savestates::*; // FES: each file is its own compilation unit in Quartus Pro
+
 module VRC1(
 	input        clk,         // System clock
 	input        ce,          // M2 ~cpu_clk
@@ -46,7 +48,7 @@ assign audio_b      = enable ? {1'b0, audio_in[15:1]} : 16'hZ;
 wire [21:0] prg_aout, chr_aout;
 wire prg_allow;
 wire chr_allow;
-wire vram_a10;
+logic vram_a10; // FES: Quartus Pro assigns only variables procedurally
 wire vram_ce;
 reg [15:0] flags_out = {12'h0, 1'b1, 3'b0};
 
@@ -305,7 +307,7 @@ assign audio_b      = enable ? {1'b0, audio_in[15:1]} : 16'hZ;
 wire [21:0] prg_aout, chr_aout;
 wire prg_allow;
 wire chr_allow;
-wire vram_a10;
+logic vram_a10; // FES: Quartus Pro assigns only variables procedurally
 wire vram_ce;
 wire irq;
 reg [15:0] flags_out = {12'h0, 1'b1, 3'b0};
@@ -1339,7 +1341,7 @@ module VRC5(
 	input         Savestate_MAPRAMRdEn,    
 	input         Savestate_MAPRAMWrEn,    
 	input  [7:0]  Savestate_MAPRAMWriteData,
-	output [7:0]  Savestate_MAPRAMReadData
+	output logic [7:0]  Savestate_MAPRAMReadData // FES: Quartus Pro assigns only variables procedurally
 );
 
 assign prg_aout_b   = enable ? prg_aout : 22'hZ;
@@ -1359,7 +1361,7 @@ wire [7:0] prg_dout;
 wire prg_allow;
 wire chr_allow;
 wire [7:0] chr_dout;
-wire vram_a10;
+logic vram_a10; // FES: Quartus Pro assigns only variables procedurally
 wire vram_ce;
 wire irq;
 wire [15:0] flags_out = {12'h0, 1'b1, 1'b0, prg_bus_write, has_chr_dout};
@@ -1374,7 +1376,7 @@ reg ppu_bkg;
 reg [2:0] attributes;
 reg [6:0] JIS_col;
 reg [6:0] JIS_row;
-wire [6:0] prg_tmp;
+logic [6:0] prg_tmp; // FES: Quartus Pro assigns only variables procedurally
 wire overdump = (flags[13:11] == 3'd5); // 256KB chr is an overdump; use alternate mapping
 
 // Block RAM, otherwise we need to time multiplex..

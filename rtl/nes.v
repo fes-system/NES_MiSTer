@@ -18,6 +18,8 @@
 // https://forums.nesdev.com/viewtopic.php?f=3&t=6100
 // https://forums.nesdev.com/viewtopic.php?f=3&t=14120
 
+import regs_savestates::*; // FES: each file is its own compilation unit in Quartus Pro
+
 module DmaController(
 	input clk,
 	input ce,

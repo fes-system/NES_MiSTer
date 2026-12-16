@@ -2,6 +2,8 @@
 
 // 137, 138, 139, 141 - Sachen 8259
 // 150, 243 - Sachen 74LS374N
+import regs_savestates::*; // FES: each file is its own compilation unit in Quartus Pro
+
 module Sachen8259(
 	input        clk,         // System clock
 	input        ce,          // M2 ~cpu_clk
@@ -47,7 +49,7 @@ assign audio_b      = enable ? {1'b0, audio_in[15:1]} : 16'hZ;
 wire [21:0] prg_aout, chr_aout;
 wire prg_allow;
 wire chr_allow;
-wire vram_a10;
+logic vram_a10; // FES: Quartus Pro assigns only variables procedurally
 wire vram_ce;
 wire [15:0] flags_out = {12'd0, 1'b1, 1'b0, prg_bus_write, 1'b0};
 
@@ -113,8 +115,8 @@ assign SS_MAP1_BACK[26:24] = mirroring;
 assign SS_MAP1_BACK[63:27] = 37'b0; // free to be used
 
 // The CHR bank to load. Each increment here is 1kb. So valid values are 0..255.
-wire [2:0] chr_bank;
-wire [2:0] chr_banko;
+logic [2:0] chr_bank; // FES: Quartus Pro assigns only variables procedurally
+logic [2:0] chr_banko; // FES: Quartus Pro assigns only variables procedurally
 reg [8:0] chrsel;
 always @* begin
 	casez({mirroring[0], mapper137 ? chr_ain[11:10] : chr_ain[12:11]})

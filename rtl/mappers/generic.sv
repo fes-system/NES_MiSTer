@@ -1,6 +1,8 @@
 // These mappers are simple generic mappers which can eventually be combined into a single module with parameters
 
 // No mapper chip -- NOT currently used (Mapper28 is used for mapper 0)
+import regs_savestates::*; // FES: each file is its own compilation unit in Quartus Pro
+
 module MMC0(
 	input        clk,         // System clock
 	input        ce,          // M2 ~cpu_clk

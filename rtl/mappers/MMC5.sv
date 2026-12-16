@@ -1,5 +1,7 @@
 // MMC5 Mapper aka "WTF were they thinking?!"
 
+import regs_savestates::*; // FES: each file is its own compilation unit in Quartus Pro
+
 module MMC5(
 	input        clk,         // System clock
 	input        ce,          // M2 ~cpu_clk
@@ -43,7 +45,7 @@ module MMC5(
 	input         Savestate_MAPRAMRdEn,
 	input         Savestate_MAPRAMWrEn,
 	input  [7:0]  Savestate_MAPRAMWriteData,
-	output [7:0]  Savestate_MAPRAMReadData
+	output logic [7:0]  Savestate_MAPRAMReadData // FES: Quartus Pro assigns only variables procedurally
 );
 
 assign prg_aout_b   = enable ? prg_aout : 22'hZ;
@@ -68,7 +70,8 @@ reg [7:0] chr_data, prg_dout;
 wire vram_ce;
 wire [15:0] flags_out = {12'h0, 1'b1, 1'b0, prg_bus_write, has_chr_dout};
 wire irq;
-wire prg_bus_write, has_chr_dout;
+wire has_chr_dout;
+logic prg_bus_write; // FES: Quartus Pro assigns only variables procedurally
 wire [15:0] audio = audio_in;
 
 reg [1:0] prg_mode, chr_mode;

@@ -3,6 +3,8 @@
 //
 // MiSTer port: Copyright (C) 2017,2018 Sorgelig
 
+import regs_savestates::*; // FES: each file is its own compilation unit in Quartus Pro
+
 module emu
 (
 	`include "sys/emu_ports.vh"
@@ -28,27 +30,18 @@ assign VGA_F1 = 0;
 //assign {UART_RTS, UART_TXD, UART_DTR} = 0;
 assign {SD_SCK, SD_MOSI, SD_CS} = 'Z;
 
+// FES: FES scales and places the picture itself, so the core gives its
+// native picture and its aspect ratio straight to the shell, with no
+// video_freak (crop and scale) or video_mixer (scandoubler, hq2x, gamma).
+// Full screen is a zero ratio, as upstream's.
 wire [1:0] ar       = status[19:18];
-wire       vcrop_en = status[5];
-wire [3:0] vcopt    = status[38:35];
-reg        en216p;
-reg  [4:0] voff;
+reg [12:0] arx, ary;
 always @(posedge CLK_VIDEO) begin
-	en216p <= ((HDMI_WIDTH == 1920) && (HDMI_HEIGHT == 1080) && !forced_scandoubler && !scale);
-	voff <= (vcopt < 6) ? {vcopt,1'b0} : ({vcopt,1'b0} - 5'd24);
+	arx <= (!ar) ? (|hide_overscan ? (hide_overscan[1] ? 13'd4 : 13'd128) : 13'd64) : 13'd0;
+	ary <= (!ar) ? (|hide_overscan ? (hide_overscan[1] ? 13'd3 : 13'd105) : 13'd49) : 13'd0;
 end
-
-wire vga_de;
-video_freak video_freak
-(
-	.*,
-	.VGA_DE_IN(vga_de),
-	.ARX((!ar) ? (|hide_overscan ? (hide_overscan[1] ? 12'd4 : 12'd128) : 12'd64) : (ar - 1'd1)),
-	.ARY((!ar) ? (|hide_overscan ? (hide_overscan[1] ? 12'd3 : 12'd105) : 12'd49) : 12'd0),
-	.CROP_SIZE((en216p & vcrop_en) ? 10'd216 : 10'd0),
-	.CROP_OFF(voff),
-	.SCALE(status[40:39])
-);
+assign VIDEO_ARX = arx;
+assign VIDEO_ARY = ary;
 
 // If video mode (NTSC/PAL/Dendy/Vs.) changes, force vmode update
 reg [1:0] video_status;
@@ -91,16 +84,11 @@ parameter CONF_STR = {
 	"P1oFH,Palette,Kitrinx,Smooth,Wavebeam,Sony CXA,PC-10 Better,Custom;",
 	"H3P1FC3,PAL,Custom Palette;",
 	"P1-;",
-	"P1OIJ,Aspect ratio,Original,Full Screen,[ARC1],[ARC2];",
-	"HAP1O13,Scandoubler Fx,None,HQ2x,CRT 25%,CRT 50%,CRT 75%;",
+	"P1OIJ,Aspect ratio,Original,Full Screen;", // FES: no ARC, scandoubler or effects
 	"P1-;",
-	"H9P1O[82:81],Composite Filter,Off,Budget TV,Premium TV;",
-	"hAP1O[85:83],Comp. Brightness,Japan,USA,More,Much More,Too Much;",
-	"hAP1O[87:86],Comp. Sharpness,Off,Low,Medium,High;",
+	// FES: no composite filter; picture effects are FES's own
 	"P1-;",
-	"d6P1O5,Vertical Crop,Disabled,216p(5x);",
-	"d6P1o36,Crop Offset,0,2,4,8,10,12,-12,-10,-8,-6,-4,-2;",
-	"P1o78,Scale,Normal,V-Integer,Narrower HV-Integer,Wider HV-Integer;",
+	// FES: no vertical crop or scale options; FES places the picture
 	"P1O[68:67],Overscan,Normal,Vertical Overscan,Borders,Everything;",
 	"P1ORS,Mask Edges,Off,Left,Both,Auto;",
 	"P1OP,Extra Sprites,Off,On;",
@@ -199,15 +187,12 @@ wire vs_header_zapper = vs_system && (default_expansion == 7'h07);
 wire vs_menu_hidden = ~vs_system;
 wire [7:0] vs_dip_switches = vs_menu_hidden ? 8'd0 : status[80:73];
 
-// Native composite output exists only for the NTSC consumer PPU.
-wire composite_available = (effective_sys_type == 2'd0);
-// Budget TV: notch separation and a narrow chroma band. Premium TV: adaptive
-// comb and a wider chroma band.
-wire [1:0] composite_set = status[82:81];
-wire use_composite = (composite_set != 2'd0) && composite_available;
-wire composite_premium = (composite_set == 2'd2);
+// FES: no composite filter (a picture effect; FES applies its own), so the
+// core always gives its RGB picture.
+wire composite_available = 1'b0;
+wire use_composite = 1'b0;
 
-wire [15:0] status_menumask = {5'd0, use_composite, ~composite_available, vs_menu_hidden, (rom_loaded && mapper_has_savestate), en216p,
+wire [15:0] status_menumask = {5'd0, use_composite, ~composite_available, vs_menu_hidden, 1'b0, 1'b0, // FES: no savestates yet (bit 7), bit 6 was the 216p crop menu
 	~status[50], ~raw_serial, (palette2_osd != 3'd5), ~gg_avail, bios_loaded, ~bk_ena};
 
 // Figure out file types
@@ -521,12 +506,15 @@ reg [4:0] joypad1_data, joypad2_data;
 wire joy0_d0 = snac_p2 ? ~USER_IN[6] : joypad_bits[0];
 wire joy1_d0 = snac_p2 ? ~USER_IN[6] : joypad_bits2[0];
 
+logic [3:0] user_out_lo; // FES: Quartus Pro assigns only variables procedurally
+assign USER_OUT[3:0] = user_out_lo;
+
 always_comb begin
 	if (raw_serial) begin
-		USER_OUT[0]  = joypad_out[0];
-		USER_OUT[1]  = ~joy_swap ? ~joypad_clock[1] : ~joypad_clock[0];
-		USER_OUT[2]  = snac_3d_glasses ? joypad_out[1] : 1'b1;
-		USER_OUT[3]  = ~joy_swap ? ~joypad_clock[0] : ~joypad_clock[1];
+		user_out_lo[0]  = joypad_out[0];
+		user_out_lo[1]  = ~joy_swap ? ~joypad_clock[1] : ~joypad_clock[0];
+		user_out_lo[2]  = snac_3d_glasses ? joypad_out[1] : 1'b1;
+		user_out_lo[3]  = ~joy_swap ? ~joypad_clock[0] : ~joypad_clock[1];
 		joypad1_data = {2'b0, mic, 1'b0, ~joy_swap ? joy0_d0 : ~USER_IN[5]};
 		joypad2_data = {serial_d4, snac_3d_glasses ? 1'b1 : ~USER_IN[2], 2'b00, ~joy_swap ? ~USER_IN[5] : joy1_d0};
 
@@ -534,10 +522,10 @@ always_comb begin
 		// the consumer Zapper D3/D4 lines on controller 1.
 		if (vs_zapper_en) joypad1_data[0] = vs_zapper_data;
 	end else begin
-		USER_OUT[0]  = 1'b1;
-		USER_OUT[1]  = 1'b1;
-		USER_OUT[2]  = 1'b1;
-		USER_OUT[3]  = 1'b1;
+		user_out_lo[0]  = 1'b1;
+		user_out_lo[1]  = 1'b1;
+		user_out_lo[2]  = 1'b1;
+		user_out_lo[3]  = 1'b1;
 
 		joypad1_data = {2'b0, mic, paddle_en & paddle_btn, joypad_bits[0]};
 		joypad2_data = joypad_bits2[0];
@@ -1003,7 +991,8 @@ dpram #(" ", 11) eeprom
 	.wren_a(bram_write),
 	.q_a(bram_din),
 
-	.clock_b(clk),
+	.clock_b(clk85),  // FES: dpram has one clock on Agilex 5. clk is clk85/4 from the same PLL, so
+	                  // the sd_buff side (in clk) holds still across the clk85 edges that sample it.
 	.address_b({sd_lba[1:0],sd_buff_addr}),
 	.data_b(sd_buff_dout),
 	.wren_b(sd_buff_wr & sd_ack),
@@ -1084,9 +1073,7 @@ always @(posedge clk) begin
 end
 
 ///////////////////////////////////////////////////
-wire [2:0] scale = status[3:1];
-wire [2:0] sl = scale ? scale - 1'd1 : 3'd0;
-assign VGA_SL = sl[1:0];
+assign VGA_SL = 2'd0; // FES: no scanline effect
 
 wire [1:0] reticle;
 wire hold_reset;
@@ -1121,84 +1108,27 @@ video video
 	.pal_video(pal_video)
 );
 
-// The console hands over two composite samples per master clock; CLK_VIDEO
-// runs at twice that rate and takes them in turn.
-reg comp_toggle = 0;
-always @(posedge clk) comp_toggle <= ~comp_toggle;
-
-reg comp_toggle_d;
-reg signed [23:0] comp_sample;
+// FES: the native picture, registered on its pixel enable, in place of
+// video_mixer. ce_pix comes from clk, which CLK_VIDEO runs at twice, so it
+// is high for two video clocks: its rising edge marks the pixel once, as
+// video_mixer's edge detect did. CE_PIXEL follows a clock later, with the
+// word it marks.
+reg       vid_ce, ce_pix_old;
+reg [7:0] vid_r, vid_g, vid_b;
+reg       vid_hs, vid_vs, vid_de;
+wire      ce_pix_rise = ce_pix & ~ce_pix_old;
 always @(posedge CLK_VIDEO) begin
-	comp_toggle_d <= comp_toggle;
-	comp_sample <= (comp_toggle != comp_toggle_d) ? composite_a : composite_b;
+	ce_pix_old <= ce_pix;
+	vid_ce <= ce_pix_rise;
+	if (ce_pix_rise) begin
+		{vid_r, vid_g, vid_b} <= {R, G, B};
+		{vid_hs, vid_vs} <= {HSync, VSync};
+		vid_de <= ~(HBlank | VBlank);
+	end
 end
-
-// Brightness moves the black point relative to blanking, Q2.13 volts. The
-// NES has no pedestal, so a set expecting the NTSC-M 7.5 IRE setup crushes
-// its blacks; +11 IRE puts $0D, 80 mV under blanking at the jack, at black.
-wire [15:0] comp_brightness = status[85:83] == 3'd1 ? 16'hFE49 : status[85:83] == 3'd2 ? 16'd292 :
-	status[85:83] == 3'd3 ? 16'd643 : status[85:83] == 3'd4 ? 16'd936 : 16'd0;
-
-// 2728 samples per line: 227 subcarrier cycles and four samples over.
-// Composite receiver: sync, blanking and pixels all come from the waveform.
-// The decoded stream is 21.5 MHz pixels on CLK_VIDEO, so the scandoubler and
-// HQ2x stay off while it is selected.
-wire comp_pix, comp_hs, comp_vs, comp_hb, comp_vb;
-wire [7:0] comp_r, comp_g, comp_b;
-
-composite_decoder #(.SPC(12), .HCNT_W(12), .LUMA_LP(6), .PIX_DIV(4)) composite_decoder
-(
-	.clk(CLK_VIDEO),
-	.reset(reset_nes),
-	.ce(1'b1),
-	.comp(comp_sample),
-	.sat(8'd128),
-	.hue(8'd0),
-	.chroma_trail(composite_premium ? 4'd2 : 4'd3),   // 4 or 8 sample time constant
-	.sharpness({status[87:86], 2'b00}),
-	.black_stretch(2'd0),
-	.brightness(comp_brightness),
-	.contrast(16'd2857),   // 0.714 V to white
-	.comb_mode(composite_premium ? 2'd2 : 2'd0),
-	.ce_out(),
-	.pix_out(comp_pix),
-	.hs_out(comp_hs),
-	.vs_out(comp_vs),
-	.hb_out(comp_hb),
-	.vb_out(comp_vb),
-	.r_out(comp_r),
-	.g_out(comp_g),
-	.b_out(comp_b)
-);
-
-wire comp_hb_c, comp_vb_c;
-composite_crop composite_crop
-(
-	.clk(CLK_VIDEO),
-	.pix(comp_pix),
-	.hb_in(comp_hb),
-	.vb_in(comp_vb),
-	.mode(hide_overscan),
-	.hb_out(comp_hb_c),
-	.vb_out(comp_vb_c)
-);
-
-video_mixer #(.LINE_LENGTH(260), .HALF_DEPTH(0), .GAMMA(1)) video_mixer
-(
-	.*,
-	.ce_pix(use_composite ? comp_pix : ce_pix),
-	.R(use_composite ? comp_r : R),
-	.G(use_composite ? comp_g : G),
-	.B(use_composite ? comp_b : B),
-	.HSync(use_composite ? comp_hs : HSync),
-	.VSync(use_composite ? comp_vs : VSync),
-	.HBlank(use_composite ? comp_hb_c : HBlank),
-	.VBlank(use_composite ? comp_vb_c : VBlank),
-	.freeze_sync(),
-	.VGA_DE(vga_de),
-	.hq2x(scale==1 && !use_composite),
-	.scandoubler((scale || forced_scandoubler) && !use_composite)
-);
+assign CE_PIXEL = vid_ce;
+assign {VGA_R, VGA_G, VGA_B} = {vid_r, vid_g, vid_b};
+assign {VGA_HS, VGA_VS, VGA_DE} = {vid_hs, vid_vs, vid_de};
 
 ////////////////////////////  CODES  ///////////////////////////////////
 
@@ -1346,19 +1276,11 @@ eReg_SavestateV #(SSREG_INDEX_EXT, SSREG_DEFAULT_EXT) iREG_SAVESTATE_Ext (clk, S
 assign SS_Ext_BACK[15: 0] = sdram_ss_out;
 assign SS_Ext_BACK[63:16] = 48'b0; // free to be used
 
-assign DDRAM_CLK = clk;
-ddram ddram
-(
-	.*,
-
-	.ch1_addr({ss_addr, 1'b0}),
-	.ch1_din(ss_din),
-	.ch1_dout(ss_dout),
-	.ch1_req(ss_req),
-	.ch1_rnw(ss_rnw),
-	.ch1_be(ss_be),
-	.ch1_ready(ss_ack)
-);
+// FES: savestates live in DDRAM, which fes.mister-shell does not offer yet,
+// so DDRAM is tied off and savestates are off (menu bit 7, allow_ss).
+assign {DDRAM_CLK, DDRAM_BURSTCNT, DDRAM_ADDR, DDRAM_DIN, DDRAM_BE, DDRAM_RD, DDRAM_WE} = '0;
+assign ss_dout = 64'd0;
+assign ss_ack = 1'b0;
 
 // saving with keyboard/OSD/gamepad
 wire [1:0] ss_slot;
@@ -1375,7 +1297,7 @@ savestate_ui savestate_ui
 (
 	.clk            (clk           ),
 	.ps2_key        (ps2_key_adjust),
-	.allow_ss       (rom_loaded & mapper_has_savestate),
+	.allow_ss       (1'b0), // FES: no savestates yet
 	.joySS          (joyA_unmod[23]),
 	.joyRight       (joyA_unmod[0] ),
 	.joyLeft        (joyA_unmod[1] ),
