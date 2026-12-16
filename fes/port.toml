@@ -12,7 +12,7 @@ standing = "experimental"
 upstream_repo = "https://github.com/MiSTer-devel/NES_MiSTer"
 mirror_branch = "master"
 credits = ["Ludvig Strigeus (FPGANES, the original core)", "Kitrinx and the MiSTer-devel contributors", "Jose Tejada (JTOPL, VRC VII audio in FES)"]               # upstream authors, one short line each
-interfaces = [{ id = "fes.mister-shell", major = 1, minor = 0 }]
+interfaces = [{ id = "fes.mister-shell", major = 1, minor = 2 }]  # SDRAM (1.1), UART_TXD (1.2)
 
 [media_profile]
 extensions = [".nes", ".fds", ".nsf"]
