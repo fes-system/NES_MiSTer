@@ -80,6 +80,18 @@ module cart_top (
 	output [7:0]  Savestate_MAPRAMReadData
 );
 
+// FES: Quartus Pro drops the assignment of a net declared after an implicit use,
+// so every net used before its declaration below is declared here first.
+wire [15:0] fds_audio;
+wire [7:0] fds_data;
+wire [15:0] mmc5_audio;
+wire [7:0] mmc5_data;
+wire [15:0] n163_audio;
+wire [7:0] n163_data;
+wire [15:0] ss5b_audio;
+wire [15:0] vrc6_audio;
+wire [15:0] vrc7_audio;
+
 tri0 prg_allow_b, vram_a10_b, vram_ce_b, chr_allow_b, irq_b;
 tri0 [21:0] prg_addr_b, chr_addr_b;
 tri0 [15:0] flags_out_b, audio_out_b;
@@ -2388,7 +2400,6 @@ NSF nsfplayer(
 	.fds_din    (fds_data)
 );
 
-wire [15:0] ss5b_audio;
 SS5b_mixed snd_5bm (
 	.clk(clk),
 	.ce(ce),
@@ -2407,8 +2418,6 @@ SS5b_mixed snd_5bm (
 	.SaveStateBus_Dout (SaveStateBus_wired_or[13])
 );
 
-wire [15:0] n163_audio;
-wire [7:0] n163_data;
 namco163_mixed snd_n163 (
 	.clk(clk),
 	.ce(ce),
@@ -2436,8 +2445,6 @@ namco163_mixed snd_n163 (
 	.Savestate_MAPRAMReadData (SaveStateRAM_wired_or[0])
 );
 
-wire [15:0] mmc5_audio;
-wire [7:0] mmc5_data;
 mmc5_mixed snd_mmc5 (
 	.clk(clk),
 	.ce(ce),
@@ -2458,8 +2465,6 @@ mmc5_mixed snd_mmc5 (
 	.SaveStateBus_Dout (SaveStateBus_wired_or[17])
 );
 
-wire [15:0] fds_audio;
-wire [7:0] fds_data;
 fds_mixed snd_fds (
 	.clk(clk),
 	.ce(ce),
@@ -2479,7 +2484,6 @@ fds_mixed snd_fds (
 	.Savestate_MAPRAMReadData (SaveStateRAM_wired_or[3])
 );
 
-wire [15:0] vrc7_audio;
 vrc7_mixed snd_vrc7 (
 	.clk(clk),
 	.ce(ce),
@@ -2491,7 +2495,6 @@ vrc7_mixed snd_vrc7 (
 	.audio_out(vrc7_audio)
 );
 
-wire [15:0] vrc6_audio;
 vrc6_mixed snd_vrc6 (
 	.clk(clk),
 	.ce(ce),

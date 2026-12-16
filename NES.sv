@@ -10,6 +10,55 @@ module emu
 	`include "sys/emu_ports.vh"
 );
 
+// FES: Quartus Pro drops the assignment of a net declared after an implicit use,
+// so every net used before its declaration below is declared here first.
+wire clk;
+wire [24:0] cpu_addr;
+wire  [7:0] cpu_dout, cpu_din, ppu_dout, ppu_din;
+wire        cpu_read, cpu_write, ppu_read, ppu_write;
+wire [2:0] emphasis;
+reg  fds_busy;
+wire [7:0] file_input;
+wire gg_avail;
+reg [128:0] gg_code;
+wire [7:0] info;
+wire info_req;
+wire light;
+wire       loader_clk;
+wire mapper_has_savestate;
+reg [1:0] max_diskside = 2'd3;
+wire piano;
+wire [21:0] ppu_addr;
+wire [63:0] reconfig_from_pll;
+wire [63:0] reconfig_to_pll;
+wire reset_nes;
+wire [1:0] reticle;
+wire save_busy;
+wire [7:0] save_dout;
+wire [9:0]  SaveStateBus_Adr;
+wire [63:0] SaveStateBus_Din;
+wire [63:0] SaveStateBus_Dout;
+wire        SaveStateBus_rst;
+wire        SaveStateBus_wren;
+wire        savestate_load;
+wire [24:0] Savestate_SDRAMAddr;
+wire        Savestate_SDRAMRdEn;
+wire [7:0]  Savestate_SDRAMReadData;
+wire        Savestate_SDRAMWrEn;
+wire [7:0]  Savestate_SDRAMWriteData;
+reg save_wait;
+wire save_written, mapper_has_flashsaves;
+wire [15:0] sdram_ss_in;
+wire [15:0] sdram_ss_out;
+wire [27:2] ss_addr;
+wire  [7:0] ss_be;
+wire [63:0] ss_dout, ss_din;
+wire        ss_rnw, ss_req, ss_ack;
+wire ss_save, ss_load, ss_info_req;
+wire [1:0] ss_slot;
+wire statusUpdate;
+wire trigger;
+
 assign ADC_BUS  = 'Z;
 
 assign AUDIO_S   = 0;
@@ -342,12 +391,11 @@ hps_io #(.CONF_STR(CONF_STR)) hps_io
 
 assign joyA = joyA_unmod[23] ? 23'b0 : joyA_unmod;
 
-wire       info_req = diskside_info || ss_info_req || auto_info_req;
-wire [7:0] info     = ss_info_req ? ss_info : auto_info_req ? 8'd18 : {1'b0,diskside} + 3'd1;
+assign info_req = diskside_info || ss_info_req || auto_info_req;
+assign info = ss_info_req ? ss_info : auto_info_req ? 8'd18 : {1'b0,diskside} + 3'd1;
 
 wire clock_locked;
 wire clk85;
-wire clk;
 
 pll pll
 (
@@ -361,8 +409,6 @@ pll pll
 	.locked(clock_locked)
 );
 
-wire [63:0] reconfig_to_pll;
-wire [63:0] reconfig_from_pll;
 wire        cfg_waitrequest;
 reg         cfg_write;
 reg   [5:0] cfg_address;
@@ -652,9 +698,7 @@ always @(posedge clk) begin
 end
 
 // Loader
-wire [7:0] file_input;
 wire [7:0] loader_input = (loader_busy && !downloading) ? !nsf ? bios_data : nsf_data : file_input;
-wire       loader_clk;
 wire [24:0] loader_addr;
 wire [7:0] loader_write_data;
 reg loader_reset;
@@ -663,7 +707,7 @@ wire [63:0] loader_flags;
 reg  [63:0] mapper_flags;
 wire fds = (mapper_flags[7:0] == 8'h14);
 wire nsf = (loader_flags[7:0] == 8'h1F);
-wire piano = (mapper_flags[30]);
+assign piano = (mapper_flags[30]);
 wire [3:0] prg_nvram = mapper_flags[34:31];
 wire loader_busy, loader_done, loader_fail;
 wire [9:0] prg_mask, chr_mask;
@@ -712,7 +756,7 @@ always @(posedge clk) begin : blink_block
 	end;
 end
 
-wire reset_nes =
+assign reset_nes =
 	~init_reset_n  ||
 	buttons[1]     ||
 	arm_reset      ||
@@ -731,8 +775,6 @@ wire [7:0] bram_din;
 wire [7:0] bram_dout;
 wire bram_write;
 wire bram_en;
-wire trigger;
-wire light;
 
 wire [1:0] diskside;
 reg       diskside_info;
@@ -870,12 +912,7 @@ NES nes (
 	.SAVE_out_done           (ss_ack)            // should be one cycle high when write is done or read value is valid
 );
 
-wire [24:0] cpu_addr;
-wire [21:0] ppu_addr;
-wire        cpu_read, cpu_write, ppu_read, ppu_write;
-wire  [7:0] cpu_dout, cpu_din, ppu_dout, ppu_din;
 
-wire [2:0] emphasis;
 
 wire [7:0] bios_data;
 wire bios_download = downloading & type_bios;
@@ -979,7 +1016,6 @@ sdram sdram
 	.ss_out     (sdram_ss_out)
 );
 
-wire [7:0] save_dout;
 assign sd_buff_din = bram_en ? eeprom_dout : save_dout;
 
 wire [7:0] eeprom_dout;
@@ -999,9 +1035,7 @@ dpram #(" ", 11) eeprom
 	.q_b(eeprom_dout)
 );
 
-wire save_busy;
 reg save_rd, save_wr;
-reg save_wait;
 reg [18:0] save_addr;
 
 always @(posedge clk) begin
@@ -1028,7 +1062,6 @@ always @(posedge clk) begin
 end
 
 reg bk_pending;
-wire save_written, mapper_has_flashsaves;
 always @(posedge clk) begin
 	if ((mapper_flags[25] || vs_system || fds || mapper_has_flashsaves) && ~OSD_STATUS && save_written)
 		bk_pending <= 1'b1;
@@ -1075,7 +1108,6 @@ end
 ///////////////////////////////////////////////////
 assign VGA_SL = 2'd0; // FES: no scanline effect
 
-wire [1:0] reticle;
 wire hold_reset;
 wire ce_pix;
 wire HSync,VSync,HBlank,VBlank;
@@ -1132,8 +1164,6 @@ assign {VGA_HS, VGA_VS, VGA_DE} = {vid_hs, vid_vs, vid_de};
 
 ////////////////////////////  CODES  ///////////////////////////////////
 
-reg [128:0] gg_code;
-wire gg_avail;
 
 // Code layout:
 // {clock bit, code flags,     32'b address, 32'b compare, 32'b replace}
@@ -1173,7 +1203,6 @@ end
 
 reg bk_ena = 0;
 reg old_downloading = 0;
-reg [1:0] max_diskside = 2'd3;
 always @(posedge clk) begin
 	old_downloading <= downloading;
 	if(~old_downloading & downloading) bk_ena <= 0;
@@ -1189,7 +1218,6 @@ reg  bk_loading = 0;
 reg  bk_loading_req = 0;
 reg  bk_request = 0;
 wire bk_busy = (bk_state == S_COPY);
-reg  fds_busy;
 
 wire [10:0] save_sz = vs_system ? 11'd3 :
                       fds ? rom_sz[17:9] :
@@ -1248,26 +1276,10 @@ end
 
 ///////////////////////////// savestates /////////////////////////////////
 
-wire [63:0] ss_dout, ss_din;
-wire [27:2] ss_addr;
-wire  [7:0] ss_be;
-wire        ss_rnw, ss_req, ss_ack;
 
-wire [24:0] Savestate_SDRAMAddr;
-wire        Savestate_SDRAMRdEn;
-wire        Savestate_SDRAMWrEn;
-wire [7:0]  Savestate_SDRAMWriteData;
-wire [7:0]  Savestate_SDRAMReadData;
 
-wire [63:0] SaveStateBus_Din;
-wire [9:0]  SaveStateBus_Adr;
-wire        SaveStateBus_wren;
-wire        SaveStateBus_rst;
-wire [63:0] SaveStateBus_Dout;
-wire        savestate_load;
 
-wire [15:0] sdram_ss_in = SS_Ext[15:0];
-wire [15:0] sdram_ss_out;
+assign sdram_ss_in = SS_Ext[15:0];
 
 wire [63:0] SS_Ext;
 wire [63:0] SS_Ext_BACK;
@@ -1283,11 +1295,7 @@ assign ss_dout = 64'd0;
 assign ss_ack = 1'b0;
 
 // saving with keyboard/OSD/gamepad
-wire [1:0] ss_slot;
 wire [7:0] ss_info;
-wire ss_save, ss_load, ss_info_req;
-wire mapper_has_savestate;
-wire statusUpdate;
 
 //Ignore F1-F4 when famicom keyboard is enabled
 wire skip_ps2 = (ps2_key[7:0] == 'h04) || (ps2_key[7:0] == 'h05) || (ps2_key[7:0] == 'h06) || (ps2_key[7:0] == 'h0C);

@@ -581,6 +581,10 @@ module fds_mixed (
 	output [7:0]  Savestate_MAPRAMReadData
 );
 
+// FES: Quartus Pro drops the assignment of a net declared after an implicit use,
+// so every net used before its declaration below is declared here first.
+wire [11:0] audio_exp;
+
 //expansion audio
 fds_audio fds_audio
 (
@@ -601,7 +605,6 @@ fds_audio fds_audio
 	.ss_do                    (Savestate_MAPRAMReadData)
 );
 
-wire [11:0] audio_exp;
 
 reg [2:0] div_fds;
 reg fds_filter_ce;

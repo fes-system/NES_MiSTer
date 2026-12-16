@@ -1363,6 +1363,17 @@ module PPU(
 	output [7:0]  Savestate_OAMReadData
 );
 
+// FES: Quartus Pro drops the assignment of a net declared after an implicit use,
+// so every net used before its declaration below is declared here first.
+wire [5:0] color0;
+wire [7:0] oam_bus;
+wire obj0_on_line; // True if sprite#0 is included on the current line
+wire [7:0] ppu_dbus;
+wire sprite_overflow;
+wire [7:0] vram_din;
+wire vram_r_ppudata;
+wire vram_w_ppudata;
+
 wire pal_system = (sys_type == 2'b01);
 wire pal_or_dendy = pal_system || (sys_type == 2'b10);
 wire [2:0] ppu_ain;
@@ -1591,9 +1602,6 @@ OAMEval spriteeval (
 );
 
 
-wire [7:0] oam_bus;
-wire sprite_overflow;
-wire obj0_on_line; // True if sprite#0 is included on the current line
 
 wire [4:0] obj_pixel_noblank;
 wire [12:0] sprite_vram_addr;
@@ -1772,12 +1780,12 @@ always_comb begin
 end
 
 // Read from VRAM, either when user requested a manual read, or when we're generating pixels.
-wire vram_r_ppudata = read_2007_delayed[4];
-wire vram_w_ppudata = write_2007_delayed[3];
+assign vram_r_ppudata = read_2007_delayed[4];
+assign vram_w_ppudata = write_2007_delayed[3];
 
 wire ALE = (is_rendering_d && ~read_cycle) | (read_2007_delayed[2] || write_2007_delayed[2]);
 
-wire [7:0] vram_din = vram_r ? vram_dbus_in : (vram_w ? vram_dout : (ALE ? vram_a[7:0] : vram_dbus_in));
+assign vram_din = vram_r ? vram_dbus_in : (vram_w ? vram_dout : (ALE ? vram_a[7:0] : vram_dbus_in));
 
 // The true and proper logic is that it will read if rendering is enabled and the previous cycle was odd.
 // this is important when you go from 340->0 or 339->0.
@@ -1890,7 +1898,7 @@ debug_dots debug_d(
 	.new_color  (color)
 );
 
-wire [5:0] color0 = (not_grayscale ? color_pipe[0] : {color_pipe[0][5:4], 4'b0});
+assign color0 = (not_grayscale ? color_pipe[0] : {color_pipe[0][5:4], 4'b0});
 wire [5:0] color1 = (mask_right | mask_left | mask_pal) ? edge_mask_color : color2;
 
 wire clear_nmi = (clear_signal | (read && ppu_ain == 2));
@@ -1908,7 +1916,7 @@ vs_ppu_register_decode vs_register_decode
 	.status_data(ppu_status_data)
 );
 
-wire [7:0] ppu_dbus =
+assign ppu_dbus =
 	write ? din :
 	read ? (
 		(ppu_ain == 2) ? ppu_status_data : // PPUSTATUS

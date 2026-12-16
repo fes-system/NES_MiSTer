@@ -1102,6 +1102,12 @@ module vrc6_mixed (
 	output      [63:0]  SaveStateBus_Dout
 );
 
+// FES: Quartus Pro drops the assignment of a net declared after an implicit use,
+// so every net used before its declaration below is declared here first.
+wire [4:0] vrc6saw_out;
+wire [3:0] vrc6sq1_out;
+wire [3:0] vrc6sq2_out;
+
 vrc6sound snd_vrc6 (
 	.clk(clk),
 	.ce(ce),
@@ -1125,9 +1131,6 @@ vrc6sound snd_vrc6 (
 //sound
 //    wire [5:0] vrc6_out;
 //	assign exp6 = 0;
-	wire [3:0] vrc6sq1_out;
-	wire [3:0] vrc6sq2_out;
-	wire [4:0] vrc6saw_out;
 
 	// VRC6 sound is mixed before amplification, and them amplified linearly
 	wire [5:0] exp_audio = vrc6sq1_out + vrc6sq2_out + vrc6saw_out;

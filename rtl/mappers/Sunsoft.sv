@@ -216,6 +216,10 @@ module SS5b_mixed (
 	output      [63:0]  SaveStateBus_Dout
 );
 
+// FES: Quartus Pro drops the assignment of a net declared after an implicit use,
+// so every net used before its declaration below is declared here first.
+wire [15:0] exp_out;
+
 SS5b_audio snd_5b (
 	.clk(clk),
 	.ce(ce),
@@ -238,7 +242,6 @@ SS5b_audio snd_5b (
 // The expansion audio is much louder than APU audio, so we reduce it to 68% prior to
 // mixing.
 
-wire [15:0] exp_out;
 wire [15:0] exp_adj = (|exp_out[15:14] ? 16'hFFFF : {exp_out[13:0], exp_out[1:0]});
 wire [16:0] audio_mix = audio_in + (exp_adj + exp_adj[15:1]);
 
