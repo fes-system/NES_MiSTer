@@ -197,7 +197,7 @@ wire [1:0] composite_set = status[82:81];
 wire use_composite = (composite_set != 2'd0) && composite_available;
 wire composite_premium = (composite_set == 2'd2);
 
-wire [15:0] status_menumask = {5'd0, use_composite, ~composite_available, vs_menu_hidden, (rom_loaded && mapper_has_savestate), 1'b0, // FES: bit 6 was the 216p crop menu
+wire [15:0] status_menumask = {5'd0, use_composite, ~composite_available, vs_menu_hidden, 1'b0, 1'b0, // FES: no savestates yet (bit 7), bit 6 was the 216p crop menu
 	~status[50], ~raw_serial, (palette2_osd != 3'd5), ~gg_avail, bios_loaded, ~bk_ena};
 
 // Figure out file types
@@ -1341,19 +1341,11 @@ eReg_SavestateV #(SSREG_INDEX_EXT, SSREG_DEFAULT_EXT) iREG_SAVESTATE_Ext (clk, S
 assign SS_Ext_BACK[15: 0] = sdram_ss_out;
 assign SS_Ext_BACK[63:16] = 48'b0; // free to be used
 
-assign DDRAM_CLK = clk;
-ddram ddram
-(
-	.*,
-
-	.ch1_addr({ss_addr, 1'b0}),
-	.ch1_din(ss_din),
-	.ch1_dout(ss_dout),
-	.ch1_req(ss_req),
-	.ch1_rnw(ss_rnw),
-	.ch1_be(ss_be),
-	.ch1_ready(ss_ack)
-);
+// FES: savestates live in DDRAM, which fes.mister-shell does not offer yet,
+// so DDRAM is tied off and savestates are off (menu bit 7, allow_ss).
+assign {DDRAM_CLK, DDRAM_BURSTCNT, DDRAM_ADDR, DDRAM_DIN, DDRAM_BE, DDRAM_RD, DDRAM_WE} = '0;
+assign ss_dout = 64'd0;
+assign ss_ack = 1'b0;
 
 // saving with keyboard/OSD/gamepad
 wire [1:0] ss_slot;
@@ -1370,7 +1362,7 @@ savestate_ui savestate_ui
 (
 	.clk            (clk           ),
 	.ps2_key        (ps2_key_adjust),
-	.allow_ss       (rom_loaded & mapper_has_savestate),
+	.allow_ss       (1'b0), // FES: no savestates yet
 	.joySS          (joyA_unmod[23]),
 	.joyRight       (joyA_unmod[0] ),
 	.joyLeft        (joyA_unmod[1] ),

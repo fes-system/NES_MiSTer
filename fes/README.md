@@ -25,6 +25,9 @@ an upstream file is marked `FES:` with its reason.
   ratio, with no `video_mixer` or `video_freak`. The menu loses the options
   that only drove them: scandoubler effects, vertical crop and offset, scale,
   and the ARC aspect ratios. The composite filter is the core's own and stays.
+- No savestates yet: they live in DDRAM, which the FES MiSTer shell does not
+  offer yet. `DDRAM_*` are tied off, and the savestate menu entries and
+  hotkeys are disabled.
 - Quartus Pro (the DE25's toolchain) is stricter than Quartus Standard:
   every file is its own compilation unit, so each file that uses the
   savestate register package imports it (and `files.qip` compiles it first,
