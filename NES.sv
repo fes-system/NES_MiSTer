@@ -436,8 +436,7 @@ always @(posedge CLK_50M) begin : cfg_block
 	pald2 <= pald;
 
 	cfg_write <= 0;
-	// DIAGNOSTIC (fes-pal-noretune): PAL timing without the PLL retune.
-	// if(pald2 != pald) state <= 1;
+	if(pald2 != pald) state <= 1;
 
 	if(!cfg_waitrequest) begin
 		if(state) state<=state+1'd1;
@@ -449,7 +448,7 @@ always @(posedge CLK_50M) begin : cfg_block
 				end
 			3: begin
 					cfg_address <= 7;
-					cfg_data <= pald2 ? 2201376898 : 2537933971;
+					cfg_data <= 2537933971; // DIAGNOSTIC (fes-pal-noretune): the NTSC profile on both sides
 					cfg_write <= 1;
 				end
 			5: begin
