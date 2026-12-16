@@ -178,6 +178,25 @@ module NES(
 	input         SAVE_out_done   // should be one cycle high when write is done or read value is valid
 );
 
+// FES: Quartus Pro drops the assignment of a net declared after an implicit use,
+// so every net used before its declaration below is declared here first.
+wire apu_cs;
+wire loading_savestate;
+wire [9:0] SaveStateBus_Adr;
+wire [63:0] SaveStateBus_Din;
+wire SaveStateBus_wren, SaveStateBus_rst;
+wire Savestate_MAPRAMactive;
+wire [12:0] Savestate_MAPRAMAddr;
+wire Savestate_MAPRAMRdEn;
+wire [7:0]  Savestate_MAPRAMReadData;
+wire Savestate_MAPRAMWrEn;
+wire [7:0] Savestate_MAPRAMWriteData;
+wire [7:0] Savestate_OAMAddr;
+wire Savestate_OAMRdEn;
+wire [7:0] Savestate_OAMReadData;
+wire Savestate_OAMWrEn;
+wire [7:0] Savestate_OAMWriteData;
+
 
 /**********************************************************/
 /*************            Clocks            ***************/
@@ -500,7 +519,7 @@ DmaController dma(
 /**********************************************************/
 
 // The APU is part of the 2A03 and parts of it are not exposed to external busses.
-wire apu_cs = cpu_addr[15:5] == 11'b0100_0000_000;
+assign apu_cs = cpu_addr[15:5] == 11'b0100_0000_000;
 wire [7:0] apu_dout;
 wire [15:0] sample_apu;
 
@@ -876,9 +895,6 @@ assign SS_TOP_BACK[63:30] = 34'b0; // free to be used
 /*************       Savestates             ***************/
 /**********************************************************/
 
-wire [63:0] SaveStateBus_Din;
-wire [9:0] SaveStateBus_Adr;
-wire SaveStateBus_wren, SaveStateBus_rst;
 
 wire [7:0]  Savestate_RAMWriteData;
 wire [7:0]  Savestate_RAMReadData;
@@ -903,7 +919,6 @@ eReg_SavestateV #(SSREG_INDEX_TOP, SSREG_DEFAULT_TOP) iREG_SAVESTATE_TOP (clk, S
 
 wire [63:0] SaveStateBus_Dout  = SaveStateBus_wired_or[0] | SaveStateBus_wired_or[1] | SaveStateBus_wired_or[2] | SaveStateBus_wired_or[3] | SaveStateBus_wired_or[4] | SaveStateExt_Dout;
 
-wire loading_savestate;
 wire saving_savestate;
 wire sleep_savestates;
 wire sleep_rewind;
@@ -913,18 +928,16 @@ assign Savestate_SDRAMRdEn      = Savestate_RAMRdEn && (Savestate_RAMType > 1);
 assign Savestate_SDRAMWrEn      = Savestate_RAMWrEn && (Savestate_RAMType > 1);
 assign Savestate_SDRAMWriteData = Savestate_RAMWriteData;
 
-wire [7:0] Savestate_OAMAddr      = Savestate_RAMAddr[7:0];
-wire       Savestate_OAMRdEn      = Savestate_RAMRdEn && (Savestate_RAMType == 0);
-wire       Savestate_OAMWrEn      = Savestate_RAMWrEn && (Savestate_RAMType == 0);
-wire [7:0] Savestate_OAMWriteData = Savestate_RAMWriteData;
-wire [7:0] Savestate_OAMReadData;
+assign Savestate_OAMAddr = Savestate_RAMAddr[7:0];
+assign Savestate_OAMRdEn = Savestate_RAMRdEn && (Savestate_RAMType == 0);
+assign Savestate_OAMWrEn = Savestate_RAMWrEn && (Savestate_RAMType == 0);
+assign Savestate_OAMWriteData = Savestate_RAMWriteData;
 
-wire        Savestate_MAPRAMactive    = loading_savestate | saving_savestate;
-wire [12:0] Savestate_MAPRAMAddr      = Savestate_RAMAddr[12:0];
-wire        Savestate_MAPRAMRdEn      = Savestate_RAMRdEn && (Savestate_RAMType == 1);
-wire        Savestate_MAPRAMWrEn      = Savestate_RAMWrEn && (Savestate_RAMType == 1);
-wire [7:0]  Savestate_MAPRAMWriteData = Savestate_RAMWriteData;
-wire [7:0]  Savestate_MAPRAMReadData;
+assign Savestate_MAPRAMactive = loading_savestate | saving_savestate;
+assign Savestate_MAPRAMAddr = Savestate_RAMAddr[12:0];
+assign Savestate_MAPRAMRdEn = Savestate_RAMRdEn && (Savestate_RAMType == 1);
+assign Savestate_MAPRAMWrEn = Savestate_RAMWrEn && (Savestate_RAMType == 1);
+assign Savestate_MAPRAMWriteData = Savestate_RAMWriteData;
 
 assign Savestate_RAMReadData = (Savestate_RAMType == 0) ? Savestate_OAMReadData :
 										 (Savestate_RAMType == 1) ? Savestate_MAPRAMReadData :
