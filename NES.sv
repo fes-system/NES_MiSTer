@@ -86,9 +86,7 @@ parameter CONF_STR = {
 	"P1-;",
 	"P1OIJ,Aspect ratio,Original,Full Screen;", // FES: no ARC, scandoubler or effects
 	"P1-;",
-	"H9P1O[82:81],Composite Filter,Off,Budget TV,Premium TV;",
-	"hAP1O[85:83],Comp. Brightness,Japan,USA,More,Much More,Too Much;",
-	"hAP1O[87:86],Comp. Sharpness,Off,Low,Medium,High;",
+	// FES: no composite filter; picture effects are FES's own
 	"P1-;",
 	// FES: no vertical crop or scale options; FES places the picture
 	"P1O[68:67],Overscan,Normal,Vertical Overscan,Borders,Everything;",
@@ -189,13 +187,10 @@ wire vs_header_zapper = vs_system && (default_expansion == 7'h07);
 wire vs_menu_hidden = ~vs_system;
 wire [7:0] vs_dip_switches = vs_menu_hidden ? 8'd0 : status[80:73];
 
-// Native composite output exists only for the NTSC consumer PPU.
-wire composite_available = (effective_sys_type == 2'd0);
-// Budget TV: notch separation and a narrow chroma band. Premium TV: adaptive
-// comb and a wider chroma band.
-wire [1:0] composite_set = status[82:81];
-wire use_composite = (composite_set != 2'd0) && composite_available;
-wire composite_premium = (composite_set == 2'd2);
+// FES: no composite filter (a picture effect; FES applies its own), so the
+// core always gives its RGB picture.
+wire composite_available = 1'b0;
+wire use_composite = 1'b0;
 
 wire [15:0] status_menumask = {5'd0, use_composite, ~composite_available, vs_menu_hidden, 1'b0, 1'b0, // FES: no savestates yet (bit 7), bit 6 was the 216p crop menu
 	~status[50], ~raw_serial, (palette2_osd != 3'd5), ~gg_avail, bios_loaded, ~bk_ena};
@@ -1113,82 +1108,17 @@ video video
 	.pal_video(pal_video)
 );
 
-// The console hands over two composite samples per master clock; CLK_VIDEO
-// runs at twice that rate and takes them in turn.
-reg comp_toggle = 0;
-always @(posedge clk) comp_toggle <= ~comp_toggle;
-
-reg comp_toggle_d;
-reg signed [23:0] comp_sample;
-always @(posedge CLK_VIDEO) begin
-	comp_toggle_d <= comp_toggle;
-	comp_sample <= (comp_toggle != comp_toggle_d) ? composite_a : composite_b;
-end
-
-// Brightness moves the black point relative to blanking, Q2.13 volts. The
-// NES has no pedestal, so a set expecting the NTSC-M 7.5 IRE setup crushes
-// its blacks; +11 IRE puts $0D, 80 mV under blanking at the jack, at black.
-wire [15:0] comp_brightness = status[85:83] == 3'd1 ? 16'hFE49 : status[85:83] == 3'd2 ? 16'd292 :
-	status[85:83] == 3'd3 ? 16'd643 : status[85:83] == 3'd4 ? 16'd936 : 16'd0;
-
-// 2728 samples per line: 227 subcarrier cycles and four samples over.
-// Composite receiver: sync, blanking and pixels all come from the waveform.
-// The decoded stream is 21.5 MHz pixels on CLK_VIDEO, so the scandoubler and
-// HQ2x stay off while it is selected.
-wire comp_pix, comp_hs, comp_vs, comp_hb, comp_vb;
-wire [7:0] comp_r, comp_g, comp_b;
-
-composite_decoder #(.SPC(12), .HCNT_W(12), .LUMA_LP(6), .PIX_DIV(4)) composite_decoder
-(
-	.clk(CLK_VIDEO),
-	.reset(reset_nes),
-	.ce(1'b1),
-	.comp(comp_sample),
-	.sat(8'd128),
-	.hue(8'd0),
-	.chroma_trail(composite_premium ? 4'd2 : 4'd3),   // 4 or 8 sample time constant
-	.sharpness({status[87:86], 2'b00}),
-	.black_stretch(2'd0),
-	.brightness(comp_brightness),
-	.contrast(16'd2857),   // 0.714 V to white
-	.comb_mode(composite_premium ? 2'd2 : 2'd0),
-	.ce_out(),
-	.pix_out(comp_pix),
-	.hs_out(comp_hs),
-	.vs_out(comp_vs),
-	.hb_out(comp_hb),
-	.vb_out(comp_vb),
-	.r_out(comp_r),
-	.g_out(comp_g),
-	.b_out(comp_b)
-);
-
-wire comp_hb_c, comp_vb_c;
-composite_crop composite_crop
-(
-	.clk(CLK_VIDEO),
-	.pix(comp_pix),
-	.hb_in(comp_hb),
-	.vb_in(comp_vb),
-	.mode(hide_overscan),
-	.hb_out(comp_hb_c),
-	.vb_out(comp_vb_c)
-);
-
 // FES: the native picture, registered on its pixel enable, in place of
 // video_mixer. CE_PIXEL follows a clock later, with the word it marks.
 reg       vid_ce;
 reg [7:0] vid_r, vid_g, vid_b;
 reg       vid_hs, vid_vs, vid_de;
 always @(posedge CLK_VIDEO) begin
-	vid_ce <= use_composite ? comp_pix : ce_pix;
-	if (use_composite ? comp_pix : ce_pix) begin
-		vid_r  <= use_composite ? comp_r : R;
-		vid_g  <= use_composite ? comp_g : G;
-		vid_b  <= use_composite ? comp_b : B;
-		vid_hs <= use_composite ? comp_hs : HSync;
-		vid_vs <= use_composite ? comp_vs : VSync;
-		vid_de <= ~(use_composite ? (comp_hb_c | comp_vb_c) : (HBlank | VBlank));
+	vid_ce <= ce_pix;
+	if (ce_pix) begin
+		{vid_r, vid_g, vid_b} <= {R, G, B};
+		{vid_hs, vid_vs} <= {HSync, VSync};
+		vid_de <= ~(HBlank | VBlank);
 	end
 end
 assign CE_PIXEL = vid_ce;

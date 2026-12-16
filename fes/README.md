@@ -24,7 +24,8 @@ an upstream file is marked `FES:` with its reason.
   shell its native picture (registered on its pixel enable) and its aspect
   ratio, with no `video_mixer` or `video_freak`. The menu loses the options
   that only drove them: scandoubler effects, vertical crop and offset, scale,
-  and the ARC aspect ratios. The composite filter is the core's own and stays.
+  and the ARC aspect ratios. The composite filter goes too: it is a picture
+  effect, which FES applies itself.
 - No savestates yet: they live in DDRAM, which the FES MiSTer shell does not
   offer yet. `DDRAM_*` are tied off, and the savestate menu entries and
   hotkeys are disabled.
