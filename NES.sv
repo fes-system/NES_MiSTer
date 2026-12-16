@@ -436,7 +436,8 @@ always @(posedge CLK_50M) begin : cfg_block
 	pald2 <= pald;
 
 	cfg_write <= 0;
-	if(pald2 != pald) state <= 1;
+	// DIAGNOSTIC (fes-pal-noretune): PAL timing without the PLL retune.
+	// if(pald2 != pald) state <= 1;
 
 	if(!cfg_waitrequest) begin
 		if(state) state<=state+1'd1;
