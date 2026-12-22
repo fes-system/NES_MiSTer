@@ -28,7 +28,7 @@ if {[get_collection_size $nes_init_sync] != 1} {error "mister.nes SDRAM init syn
 # The PAL switch: cfg_block samples effective_sys_type (clk) on CLK_50M into
 # pald, then pald2, before it drives pll_cfg; pald is the synchroniser's first
 # register, as upstream's CLK_50M clock group cut it.
-set nes_pald [get_registers -nowarn "${base}|emu|cfg_block.pald"]
+set nes_pald [get_registers -nowarn "${base}|emu|pald"]
 if {[get_collection_size $nes_pald] != 1} {error "mister.nes PAL switch synchroniser changed"}
 set_false_path -to $nes_pald
 

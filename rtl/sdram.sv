@@ -106,10 +106,11 @@ assign rd = {ch2_rd, ch1_rd, ch0_rd};
 assign wr = {ch2_wr, ch1_wr, ch0_wr};
 
 // access manager
+// FES: module level, as Quartus Pro applies a block variable's initial value on every clock.
+reg [24:1] last_a[3] = '{'1,'1,'1};
 always @(posedge clk) begin
 	reg old_ref;
 	reg  [2:0] old_rd,old_wr;//,rd,wr;
-	reg [24:1] last_a[3] = '{'1,'1,'1};
 
 	old_rd <= old_rd & rd;
 	old_wr <= old_wr & wr;
@@ -186,8 +187,9 @@ reg [4:0] reset=5'h1f;
 reg [1:0] init_sync = 2'b11;
 always @(posedge clk) init_sync <= {init_sync[0], init};
 
+// FES: module level, as Quartus Pro applies a block variable's initial value on every clock.
+reg init_old=0;
 always @(posedge clk) begin
-	reg init_old=0;
 	init_old <= init_sync[1];
 
 	if(init_old & ~init_sync[1]) reset <= 5'h1f;
