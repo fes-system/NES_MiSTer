@@ -291,8 +291,9 @@ assign BUTTONS[0] = osd_btn;
 wire rom_loaded;
 
 reg osd_btn = 0;
+// FES: module level, as Quartus Pro applies a block variable's initial value on every clock.
+integer timeout = 0;
 always @(posedge clk) begin : osd_block
-	integer timeout = 0;
 
 	if(!RESET) begin
 		osd_btn <= 0;
@@ -428,19 +429,20 @@ pll_cfg pll_cfg
 	.reconfig_from_pll(reconfig_from_pll)
 );
 
+// FES: module level, as Quartus Pro applies a block variable's initial value on every clock.
+reg pald = 0, pald2 = 0;
+reg [2:0] cfg_state = 0;
 always @(posedge CLK_50M) begin : cfg_block
-	reg pald = 0, pald2 = 0;
-	reg [2:0] state = 0;
 
 	pald  <= (effective_sys_type == 2'd1);
 	pald2 <= pald;
 
 	cfg_write <= 0;
-	if(pald2 != pald) state <= 1;
+	if(pald2 != pald) cfg_state <= 1;
 
 	if(!cfg_waitrequest) begin
-		if(state) state<=state+1'd1;
-		case(state)
+		if(cfg_state) cfg_state<=cfg_state+1'd1;
+		case(cfg_state)
 			1: begin
 					cfg_address <= 0;
 					cfg_data <= 0;
@@ -650,9 +652,10 @@ vs_zapper_serializer vs_zapper (
 );
 
 reg [7:0] paddle = 0;
+// FES: module level, as Quartus Pro applies a block variable's initial value on every clock.
+reg [1:0] num = 0;
 always @(posedge clk) begin
 	reg [7:0] old_pdl[4];
-	reg [1:0] num = 0;
 
 	for(reg [2:0] i=0; i<4; i++) begin
 		old_pdl[i] <= pdl[i];
@@ -747,11 +750,12 @@ always @(posedge clk) begin
 end
 
 reg led_blink;
+// FES: module level, as Quartus Pro applies a block variable's initial value on every clock.
+int blink_cnt = 0;
 always @(posedge clk) begin : blink_block
-	int cnt = 0;
-	cnt <= cnt + 1;
-	if(cnt == 10000000) begin
-		cnt <= 0;
+	blink_cnt <= blink_cnt + 1;
+	if(blink_cnt == 10000000) begin
+		blink_cnt <= 0;
 		led_blink <= ~led_blink;
 	end;
 end
@@ -1228,11 +1232,12 @@ wire [10:0] save_sz = vs_system ? 11'd3 :
 typedef enum bit [1:0] { S_IDLE, S_COPY } mystate;
 mystate bk_state = S_IDLE;
 
+// FES: module level, as Quartus Pro applies a block variable's initial value on every clock.
+reg old_load = 0, old_save = 0, old_ack;
+reg bk_old_downloading = 0;
 always @(posedge clk) begin : save_block
-	reg old_load = 0, old_save = 0, old_ack;
-	reg old_downloading = 0;
 
-	old_downloading <= downloading;
+	bk_old_downloading <= downloading;
 
 	old_load <= bk_load & bk_ena;
 	old_save <= bk_save & bk_ena;
@@ -1249,7 +1254,7 @@ always @(posedge clk) begin : save_block
 			bk_loading <= bk_load;
 			bk_request <= 1;
 		end
-		if(old_downloading & ~downloading & |img_size & bk_ena) begin
+		if(bk_old_downloading & ~downloading & |img_size & bk_ena) begin
 			bk_loading <= 1;
 			bk_request <= 1;
 		end
