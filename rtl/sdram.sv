@@ -75,7 +75,8 @@ assign SDRAM_DQ = dq_oe ? dq_out : 16'hZZZZ;
 assign SDRAM_CKE = 1;
 assign {SDRAM_DQMH,SDRAM_DQML} = SDRAM_A[12:11];
 
-localparam RASCAS_DELAY   = 3'd1; // tRCD=20ns -> 2 cycles@85MHz
+localparam RASCAS_DELAY   = 3'd2; // tRCD=20ns -> 2 cycles@85MHz
+                                  // FES: upstream has 1, 11.6 ns at 86 MHz. The DE25's chip wants 18 ns.
 localparam BURST_LENGTH   = 3'd0; // 0=1, 1=2, 2=4, 3=8, 7=full page
 localparam ACCESS_TYPE    = 1'd0; // 0=sequential, 1=interleaved
 // FES: CAS latency 3. The DE25's SDRAM (likely -6 grade) has no read window
@@ -90,8 +91,12 @@ localparam STATE_IDLE  = 3'd0;             // state to check the requests
 localparam STATE_START = STATE_IDLE+1'd1;  // state in which a new command is started
 localparam STATE_NEXT  = STATE_START+1'd1; // state in which a new command is started
 localparam STATE_CONT  = STATE_START+RASCAS_DELAY;
-localparam STATE_READY = STATE_CONT+CAS_LATENCY+2'd2;
-localparam STATE_LAST  = STATE_READY;      // last state in cycle
+// FES: precharge after a read, 4 clocks (46.6 ns) after ACTIVE. The auto
+// precharge would start after 34.9 ns, and the DE25's chip wants 42 ns.
+localparam STATE_PRE   = STATE_CONT+2'd2;
+// FES: a cycle is 8 clocks, two of the core's, as before. The word is one clock
+// later than that, so it is handed over (ready) in the next cycle's first clock.
+localparam STATE_LAST  = STATE_CONT+CAS_LATENCY+1'd1; // last state in cycle
 
 reg  [2:0] state;
 reg [22:0] a;
@@ -99,6 +104,7 @@ reg  [1:0] bank;
 reg [15:0] data;
 reg        we;
 reg        ram_req=0;
+reg        ready=0;       // FES: the clock after STATE_LAST. ram_req, we, a, data and the busy flags still hold the finished access
 
 wire [2:0] rd,wr;
 
@@ -114,6 +120,7 @@ always @(posedge clk) begin
 
 	old_rd <= old_rd & rd;
 	old_wr <= old_wr & wr;
+	ready  <= (state == STATE_LAST); // FES
 
 	if(state == STATE_IDLE && mode == MODE_NORMAL) begin
 		ram_req <= 0;
@@ -161,11 +168,7 @@ always @(posedge clk) begin
 		end
 	end
 
-	if (state == STATE_READY) begin
-		ch0_busy <= 0;
-		ch1_busy <= 0;
-		ch2_busy <= 0;
-	end
+	// FES: the busy flags fall in STATE_IDLE, above, with the word
 
 	if(mode != MODE_NORMAL || state != STATE_IDLE || reset) begin
 		state <= state + 1'd1;
@@ -179,7 +182,7 @@ localparam MODE_LDM    = 2'b10;
 localparam MODE_PRE    = 2'b11;
 
 // initialization 
-reg [1:0] mode;
+reg [1:0] mode=MODE_RESET; // FES: no command before the precharge
 reg [4:0] reset=5'h1f;
 // FES: init is the PLL's lock, asynchronous to clk: two registers take it
 // into clk before the edge detect uses it (fes config/port-sdc/mister.nes.sdc
@@ -229,16 +232,19 @@ always @(posedge clk) begin
 		{2'b10, MODE_NORMAL, STATE_CONT }: {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE} <= CMD_READ;
 		{2'b0X, MODE_NORMAL, STATE_START}: {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE} <= CMD_AUTO_REFRESH;
 
+		{2'b10, MODE_NORMAL, STATE_PRE  }: {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE} <= CMD_PRECHARGE; // FES: the bank just read
+
 		// init
 		{2'bXX,    MODE_LDM, STATE_START}: {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE} <= CMD_LOAD_MODE;
 		{2'bXX,    MODE_PRE, STATE_START}: {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE} <= CMD_PRECHARGE;
+		{2'bXX,  MODE_RESET, STATE_START}: {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE} <= (reset < 13 && reset > 2) ? CMD_AUTO_REFRESH : CMD_NOP; // FES: the chip wants two or more here
 
 		                          default: {SDRAM_nRAS, SDRAM_nCAS, SDRAM_nWE} <= CMD_NOP;
 	endcase
 
 	casex({ram_req,mode,state})
 		{1'b1,  MODE_NORMAL, STATE_START}: SDRAM_A <= a[13:1];
-		{1'b1,  MODE_NORMAL, STATE_CONT }: SDRAM_A <= {dqm, 2'b10, a[22:14]};
+		{1'b1,  MODE_NORMAL, STATE_CONT }: SDRAM_A <= {dqm, we, 1'b0, a[22:14]}; // FES: auto precharge (A10) for a write only
 
 		// init
 		{1'bX,     MODE_LDM, STATE_START}: SDRAM_A <= MODE;
@@ -249,7 +255,7 @@ always @(posedge clk) begin
 
 	data_reg <= SDRAM_DQ;
 
-	if(state == STATE_READY) begin
+	if(ready) begin // FES
 		if(ch0_busy) begin
 			if(ram_req) begin
 				if(we) ch0_dout <= data[7:0];

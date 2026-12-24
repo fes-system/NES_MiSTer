@@ -14,7 +14,14 @@ an upstream file is marked `FES:` with its reason.
   release rates (SUS, percussive) it was missing. Checked against Nuked-OPLL:
   `fes/vrc7-check`.
 - SDRAM at CAS latency 3 (`rtl/sdram.sv`): the DE25's SDRAM has no read
-  window at 86 MHz with CAS 2. Each access takes one clock more.
+  window at 86 MHz with CAS 2.
+- SDRAM row timing (`rtl/sdram.sv`): the DE25's chip wants 18 ns from ACTIVE
+  to READ or WRITE and 42 ns from ACTIVE to precharge; upstream gives 11.6 ns
+  and 23.3 ns. READ and WRITE now come two clocks after ACTIVE, and a read
+  closes its bank with its own PRECHARGE four clocks after ACTIVE instead of
+  auto precharge. An access still takes 8 clocks: the word is handed over in
+  the first clock of the next one, before the same edge of the core's clock
+  as before. Start-up gives the chip its refreshes before the mode register.
   The controller also synchronises its `init` (the PLL lock) into its own
   clock before using it; upstream samples it once.
 - PLL: `fes/pll_reconfig_profiles.json` gives the shell the NTSC and PAL
