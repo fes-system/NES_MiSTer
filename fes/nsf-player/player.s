@@ -368,10 +368,9 @@ buttons:
         jmp silence
 
 next:   ldx song
+        cpx SONGS               ; before counting up: song 255 is the last there can be
         inx
-        cpx SONGS
         bcc go
-        beq go
         ldx #1
         bne go
 previous:

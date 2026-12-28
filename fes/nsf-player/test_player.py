@@ -210,6 +210,11 @@ class PlayerTest(unittest.TestCase):
         self.assertEqual(inits(nes.press(SELECT)), [1])
         self.assertTrue(nes.press(0))
 
+    def test_last_of_255_songs(self):
+        nes = NES(songs=255, first=255).run(12)
+        self.assertEqual(inits(nes.press(RIGHT)), [0])
+        self.assertEqual(inits(nes.press(LEFT)), [254])
+
     def test_one_song(self):
         nes = NES(songs=1).run(12)
         self.assertEqual(inits(nes.press(RIGHT)) + inits(nes.press(LEFT)), [0, 0])
