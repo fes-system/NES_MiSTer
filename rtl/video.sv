@@ -133,7 +133,12 @@ wire [23:0] pal_sonycxa_lut[64] = '{
 
 wire [23:0] mem_data;
 
-spram #(.addr_width(6), .data_width(24), .mem_name("pal"), .mem_init_file("rtl/tao.mif")) pal_ram
+// FES: upstream starts this RAM from tao.mif, which has no licence. Until a
+// palette is loaded, "Custom" shows the default one.
+reg custom_loaded = 1'b0;
+always @(posedge clk) if (load_color) custom_loaded <= 1'b1;
+
+spram #(.addr_width(6), .data_width(24), .mem_name("pal")) pal_ram
 (
 	.clock(clk),
 	.address(load_color ? load_color_index : color_ef),
@@ -155,7 +160,7 @@ always_comb begin
 		2:       palette_pixel = pal_wavebeam_lut[color_ef][23:0];
 		3:       palette_pixel = pal_sonycxa_lut[color_ef][23:0];
 		4:       palette_pixel = pal_pc10_lut[color_ef][23:0];
-		5:       palette_pixel = mem_data;
+		5:       palette_pixel = custom_loaded ? mem_data : pal_kitrinx_lut[color_ef][23:0];
 		default: palette_pixel = pal_kitrinx_lut[color_ef][23:0];
 	endcase
 end

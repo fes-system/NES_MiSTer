@@ -942,7 +942,8 @@ spram #(.addr_width(13)) fds_bios
 );
 
 wire [7:0] nsf_data;
-spram #(12, 8, "rtl/loopy_NSF.mif") nsfplayrom
+// FES: our own player (fes/nsf-player); upstream's loopy_NSF.mif has no licence.
+spram #(12, 8, "rtl/nsf_player.mif") nsfplayrom
 (
 	.clock(clk),
 	.address(loader_addr[11:0]),
@@ -1666,7 +1667,7 @@ always @(posedge clk) begin
 				ines[12] <= 8'h00;
 				ines[13] <= 8'h00;
 				ines[14] <= 8'h00;
-				ines[15] <= 8'h19;//miracle piano; controllers swapped
+				ines[15] <= 8'h01;//FES: standard controllers; our player has no Miracle Piano input
 				state <= S_COPYPLAY;
 				clearclk <= 4'h0;
 			end

@@ -13,6 +13,18 @@ an upstream file is marked `FES:` with its reason.
   wrapped by `rtl/SOUND/vrc7_jt2413.sv`. JTOPL also gets the OPLL key-off
   release rates (SUS, percussive) it was missing. Checked against Nuked-OPLL:
   `fes/vrc7-check`.
+- NSF player: upstream's `rtl/loopy_NSF.mif`, a changed copy of Loopy's
+  PowerPak player, has no licence, so FES has its own (`fes/nsf-player`,
+  GPL-3.0-or-later, letters from the FES Console font). `build.py` assembles
+  it into `rtl/nsf_player.mif` and `test_player.py` runs it on a 6502 model.
+  It was written from the NSF specification and the mapper in
+  `rtl/mappers/misc.sv`, by an author who had read the old source, and shares
+  no code with it. The pad does the same as before, except that Select stops
+  the song. Notes from a Miracle Piano no longer play in it, so the loader
+  reports standard controllers and the mapper shows no piano registers. The
+  piano still works with its own cartridge.
+- Custom palette: upstream starts it from `rtl/tao.mif`, which has no licence
+  either. It now shows the default palette until one is loaded.
 - SDRAM at CAS latency 3 (`rtl/sdram.sv`): the DE25's SDRAM has no read
   window at 86 MHz with CAS 2.
 - SDRAM row timing (`rtl/sdram.sv`): the DE25's chip wants 18 ns from ACTIVE

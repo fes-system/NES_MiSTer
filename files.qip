@@ -29,3 +29,4 @@ set_global_assignment -name VERILOG_FILE rtl/dsp.v
 set_global_assignment -name VERILOG_FILE rtl/compat.v
 set_global_assignment -name SDC_FILE NES.sdc
 set_global_assignment -name SYSTEMVERILOG_FILE NES.sv
+set_global_assignment -name MIF_FILE rtl/nsf_player.mif

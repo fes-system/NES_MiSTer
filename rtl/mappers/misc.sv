@@ -3047,7 +3047,7 @@ wire       last3 = chr_ain[4:0] == 5'd29;       // char d29
 wire       first4 = chr_ain[4:2] == 3'b000;     // char d0-3
 wire       print_reg = nt0 && alt4 && reg_line;
 wire       print_exp = nt0 && first4 && ((line_no==5'b11_010 && (!n163_max || !exp_audioe[4])) || ((line_no==5'b11_100) && (!exp_audioe[1] && !exp_audioe[4])));
-wire       print_midi = nt0 && midi_line && last16;
+wire       print_midi = nt0 && midi_line && last16 && n163_max && exp_audioe[4]; // FES: only the N163 registers; our player has no Miracle Piano notes
 wire       print_spot = nt0 && !print_midi && (apu_type || mmc5_type || fds_type || vrc6_type || vrc7_type || n163_type || ssb5_type);
 wire       print_oct = nt0 && !midi_line && !use_freq && print_spot && last1;
 wire       print_let = nt0 && !midi_line && !use_freq && print_spot && last2;
