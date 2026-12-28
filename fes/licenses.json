@@ -163,6 +163,12 @@
       "basis": "header",
       "copyright": [],
       "license": "GPL-3.0-or-later",
+      "path": "rtl/SOUND/jtopl/jtopl_sh_ram.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
       "path": "rtl/SOUND/jtopl/jtopl_sh_rst.v"
     },
     {

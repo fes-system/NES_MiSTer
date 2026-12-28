@@ -13,7 +13,10 @@ verilator --cc --exe --build -O2 -Wno-fatal -Wno-lint -Wno-style --top-module vr
   "$rtl"/vrc7_jt2413.sv "$rtl"/jtopl/*.v tb.cpp -o vsim >/dev/null
 ./obj_dir/vsim "$end"
 python3 cmp2.py
+verilator --binary --timing -Wno-fatal -Wno-lint -Wno-style --top-module delay_tb -Mdir obj_delay \
+  "$here"/delay_tb.v "$rtl"/jtopl/jtopl_sh_rst.v "$rtl"/jtopl/jtopl_sh_ram.v -o dsim >/dev/null
+./obj_delay/dsim
 cp "$here"/mixed_tb.cpp .
 verilator --cc --exe --build -O2 -Wno-fatal -Wno-lint -Wno-style --top-module vrc7_mixed -Mdir obj_mixed \
-  "$here"/../../rtl/mappers/VRC.sv "$rtl"/vrc7_jt2413.sv "$rtl"/jtopl/*.v mixed_tb.cpp -o msim >/dev/null
+  "$here"/../../rtl/regs_savestates.sv "$here"/../../rtl/mappers/VRC.sv "$rtl"/vrc7_jt2413.sv "$rtl"/jtopl/*.v mixed_tb.cpp -o msim >/dev/null
 ./obj_mixed/msim

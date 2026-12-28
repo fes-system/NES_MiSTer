@@ -13,5 +13,8 @@ instrument and 0.96 on the chord (2048-sample windows; chord level within 1%), a
 both. JT2413 runs about 16x Nuked's level; `VRC.sv` scales it into the old
 14-bit range.
 
+It also compares the phase memory (`jtopl_sh_ram`) with the shift register it
+replaces (`jtopl_sh_rst`), clock by clock.
+
 It then drives `vrc7_mixed` (`rtl/mappers/VRC.sv`) with one note and checks
 that the mixed output swings evenly both ways around the silent level.
