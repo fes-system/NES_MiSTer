@@ -1,5 +1,5 @@
 {
-  "expression": "BSD-3-Clause AND GPL-3.0-or-later AND MIT",
+  "expression": "BSD-3-Clause AND GPL-3.0-only AND GPL-3.0-or-later AND MIT",
   "files": [
     {
       "basis": "repository: COPYING",
@@ -388,6 +388,12 @@
       ],
       "license": "GPL-3.0-or-later",
       "path": "rtl/nes.v"
+    },
+    {
+      "basis": "header",
+      "copyright": [],
+      "license": "GPL-3.0-only",
+      "path": "rtl/nsf_player.mif"
     },
     {
       "basis": "repository: COPYING",

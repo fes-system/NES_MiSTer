@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-3.0-or-later AND GPL-3.0-only
+-- SPDX-License-Identifier: GPL-3.0-only
 -- The FES NSF player, written for FES. Made by fes/nsf-player/build.py from
 -- player.s (GPL-3.0-or-later) and font.txt (GPL-3.0-only); don't edit it here.
 

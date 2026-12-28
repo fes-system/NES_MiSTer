@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 MIF = HERE.parents[1] / "rtl/nsf_player.mif"
 ORIGIN, SIZE = 0x180, 0x1000  # the ROM stands for $4000-$4FFF; the header fills up to $417F
 HEADER = """\
--- SPDX-License-Identifier: GPL-3.0-or-later AND GPL-3.0-only
+-- SPDX-License-Identifier: GPL-3.0-only
 -- The FES NSF player, written for FES. Made by fes/nsf-player/build.py from
 -- player.s (GPL-3.0-or-later) and font.txt (GPL-3.0-only); don't edit it here.
 
