@@ -178,7 +178,9 @@ parameter CONF_STR = {
 	"-;",
 	"R0,Reset;",
 	"J1,A,B,Select,Start,FDS,Mic,Zapper/Vaus Btn,PP/Mat 1,PP/Mat 2,PP/Mat 3,PP/Mat 4,PP/Mat 5,PP/Mat 6,PP/Mat 7,PP/Mat 8,PP/Mat 9,PP/Mat 10,PP/Mat 11,PP/Mat 12,Savestates;",
-	"jn,A,B,Select,Start,L,,R|P;",
+	// FES: a pad's A, B, X, Y are its bottom, right, left and top buttons, so each
+	// NES button is where a real pad has it: B left of A. Upstream: A,B.
+	"jn,B,A,Select,Start,L,,R|P;",
 	"jp,B,Y,Select,Start,L,,R|P;",
 	"I,",
 	"Disk 1A,",
