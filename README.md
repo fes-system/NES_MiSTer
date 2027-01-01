@@ -1,3 +1,21 @@
+**This is the [FES](https://github.com/fes-system/fes) version, for the DE25-Nano.** It builds the NES and Famicom as `mister.nes`, from [MiSTer-devel/NES_MiSTer](https://github.com/MiSTer-devel/NES_MiSTer). The work is on the `fes` branch.
+
+What FES changed:
+
+- VRC7 sound (*Lagrange Point*) uses the GPL JT2413 core. Upstream's VM2413 may not be used commercially.
+- The NSF music player is our own. Upstream's had no licence.
+- The custom palette shows the default colours until you load one.
+- The pad's buttons are where the real console's pad has them.
+- FES scales and places the picture itself, so the menu has no scaler, crop or scandoubler options. The composite filter is gone too.
+- No save states yet.
+- The SDRAM controller keeps the timing that the DE25's memory chips need.
+
+Every change, with its reason, is in [fes/README.md](fes/README.md). Games tested on FES are listed at [fes-system.org](https://fes-system.org/cores/).
+
+The rest of this page is upstream's and describes the MiSTer build. Its installation steps and some of its features don't apply to FES.
+
+---
+
 # [Nintendo Entertainment System](https://en.wikipedia.org/wiki/Nintendo_Entertainment_System) for [MiSTer Platform](https://github.com/MiSTer-devel/Main_MiSTer/wiki)
 
 This is an FPGA implementation of the NES/Famicom based on [FPGANES](https://github.com/strigeus/fpganes) by Ludvig Strigeus and ported to MiSTer.
