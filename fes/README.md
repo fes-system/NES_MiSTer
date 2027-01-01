@@ -66,3 +66,6 @@ an upstream file is marked `FES:` with its reason.
   palette RAM, and the FDS BIOS and NSF ROMs while they load).
 - `NES.sdc` keeps only the derives. Its SDRAM multicycles and false paths are
   reviewed in fes as `config/port-sdc/mister.nes.sdc`.
+- Pad: FES names a pad's buttons by place: A is the bottom one, B the right, X the
+  left and Y the top. The `jn` line puts the NES's A on the right
+  button and its B on the bottom one, as on a real NES pad.
